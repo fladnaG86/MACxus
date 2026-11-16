@@ -144,6 +144,17 @@ Nelle impostazioni di un gioco, **Strumenti di avvio → Abilita DLSS (CrossOver
 
 Tutto ciò che è specifico per macOS è descritto in [docs/DISCOVERIES.md](docs/DISCOVERIES.md): overlay di avvio su RAM disk al posto di `WINE_DLL_FILE_MAP`, bridge loopback verso il servizio account, supporto al motore Highball, la correzione del last-error `%gs:0x68`, le DLL runtime patchate incluse nell'app (`assets/mac-runtime-dlls`, patch in `assets/runtime-patches`), la gestione del DualSense e i profili per gioco.
 
+## Support / Supporto
+
+If this project is useful to you, you can support my work by buying me a coffee and/or starring this repository, which helps other Mac players find it.
+
+Se questo progetto ti è utile, puoi sostenere il mio lavoro offrendomi un caffè e/o mettendo una stella al repository, così altri giocatori Mac lo trovano più facilmente.
+
+<p>
+  <a href="https://ko-fi.com/mauriziolante"><img src=".github/assets/support-kofi.svg" height="44" alt="Buy me a coffee on Ko-fi"></a>
+  <a href="https://www.linkedin.com/in/maurizio-lanterna-1a519323b/"><img src=".github/assets/support-linkedin.svg" height="44" alt="Maurizio on LinkedIn"></a>
+</p>
+
 ---
 
 ## Credits / Ringraziamenti
