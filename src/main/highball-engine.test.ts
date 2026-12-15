@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { MAC_PREFIX_SETTINGS, MAC_RUNTIME_DLLS } from './crossover.js';
 import {
   HIGHBALL_ENGINE_ASSET, HIGHBALL_ENGINE_RELEASE, HIGHBALL_ENGINE_SHA256_ASSET, HIGHBALL_ENGINE_SIZE, HIGHBALL_ENGINE_TAG,
-  HIGHBALL_FRAMEWORKS, highballEngineInstalled, installBundledD3D12Shim, installHighballEngineOverrides, highballWrapperScript, installHighballEngine, patchPeExportName, prepareD3D12Shim, prepareHighballRunner, type HighballRelease,
+  HIGHBALL_FRAMEWORKS, DOWNLOAD_ATTEMPTS, highballEngineInstalled, installBundledD3D12Shim, installHighballEngineOverrides, highballWrapperScript, installHighballEngine, patchPeExportName, prepareD3D12Shim, prepareHighballRunner, type HighballRelease,
 } from './highball-engine.js';
 
 const temporary: string[] = [];
@@ -82,10 +82,10 @@ describe('pinned Highball release', () => {
   it('pins the runtime frameworks Highball installs beside the engine', () => {
     expect(HIGHBALL_ENGINE_RELEASE.frameworks).toBe(HIGHBALL_FRAMEWORKS);
     expect(HIGHBALL_FRAMEWORKS).toEqual({
-      url: 'https://github.com/Sikarugir-App/Wrapper/releases/download/v1.0/Template-1.0.11.tar.xz',
-      size: 84_533_420,
-      sha256: '9fa15479e7ff6abd99c1d07be285fb95f41fc6991586502427152b1f7d6ccb8a',
-      subpath: 'Template-1.0.11.app/Contents/Frameworks',
+      url: 'https://github.com/Sikarugir-App/Template/releases/download/v1.0/Template-1.0.31.tar.xz',
+      size: 103_184_164,
+      sha256: '39f8d3ee1bfbb6f106cddef7a6106159b49d4ac5427e7f138f1284e7091a81f5',
+      subpath: 'Template-1.0.31.app/Contents/Frameworks',
     });
   });
 });
@@ -628,5 +628,47 @@ describe('highballWrapperScript shim wiring', () => {
     const script = highballWrapperScript('/e', '/gptk', '/lib64', '/p', {});
     expect(script).toContain("export WINEDLLPATH_PREPEND='/gptk/wine'");
     expect(script).not.toContain('HB_D3D12_REAL');
+  });
+});
+
+describe('Highball download retries', () => {
+  const engineFiles = (tarball: Buffer) => ({ [HIGHBALL_ENGINE_ASSET]: tarball, [HIGHBALL_ENGINE_SHA256_ASSET]: `${sha(tarball)}  x\n` });
+
+  it('retries a transient "fetch failed" and then installs', async () => {
+    const base = await tmp();
+    const data = path.join(base, 'data');
+    const tarball = await fakeTarball(base);
+    const frameworks = await fakeFrameworks(base);
+    const inner = fetcherFor({ ...engineFiles(tarball), [FRAMEWORKS_ASSET]: frameworks });
+    let failures = 0;
+    const flaky = async (url: string) => {
+      if (url === HIGHBALL_FRAMEWORKS.url && failures++ === 0) throw new TypeError('fetch failed');
+      return inner(url);
+    };
+    const root = await installHighballEngine(data, flaky, undefined, withFrameworks(release(tarball), frameworks));
+    expect(failures).toBe(2);
+    expect(existsSync(path.join(root, GSTREAMER_LIB))).toBe(true);
+  });
+
+  it('gives up after DOWNLOAD_ATTEMPTS transient failures', async () => {
+    const base = await tmp();
+    const tarball = await fakeTarball(base);
+    let calls = 0;
+    const down = async () => { calls++; throw new TypeError('fetch failed'); };
+    await expect(installHighballEngine(path.join(base, 'data'), down, undefined, release(tarball))).rejects.toThrow('fetch failed');
+    expect(calls).toBe(DOWNLOAD_ATTEMPTS);
+  }, 15_000);
+
+  it('never retries a 404 or a checksum mismatch', async () => {
+    const base = await tmp();
+    const data = path.join(base, 'data');
+    const tarball = await fakeTarball(base);
+    const frameworks = await fakeFrameworks(base);
+    const missing: string[] = [];
+    await expect(installHighballEngine(data, fetcherFor(engineFiles(tarball), missing), undefined, withFrameworks(release(tarball), frameworks))).rejects.toThrow(/HTTP 404/);
+    expect(missing.filter(url => url === HIGHBALL_FRAMEWORKS.url)).toHaveLength(1);
+    const wrong: string[] = [];
+    await expect(installHighballEngine(data, fetcherFor({ [FRAMEWORKS_ASSET]: frameworks }, wrong), undefined, withFrameworks(release(tarball), frameworks, { sha256: 'c'.repeat(64) }))).rejects.toThrow(/SHA-256/);
+    expect(wrong).toHaveLength(1);
   });
 });
