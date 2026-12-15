@@ -1446,6 +1446,128 @@
           ]
         }
       ]
+    },
+    {
+      "id": "age-of-empires-iii-definitive-edition",
+      "title": "Age of Empires III: Definitive Edition",
+      "store": "microsoft-store",
+      "storeId": "9N1HF804QXN4",
+      "reports": [
+        {
+          "id": "age-of-empires-iii-de-highball-gptk-d3dmetal-m1pro",
+          "result": "issues",
+          "layer": "highball",
+          "layerVersion": "engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer",
+          "architecture": "x86_64-rosetta",
+          "macOS": "27.2",
+          "chip": "M1 Pro",
+          "macModel": "MacBook Pro (16-core GPU, 32 GB)",
+          "macxusVersion": "0.3.11 (main 34955e6) + #32 prototype",
+          "gameVersion": "100.19.18806.0",
+          "runtimeVersion": "xodus-nexus-runtime-11.0-20261022-gf4adc821",
+          "graphics": {
+            "backend": "d3dmetal",
+            "version": "Game Porting Toolkit 3.0"
+          },
+          "testedAt": "2026-12-15",
+          "scope": [
+            "launch",
+            "startup-movies",
+            "menu",
+            "gameplay"
+          ],
+          "checks": {
+            "launch": "passed",
+            "gameplay": "passed",
+            "video": "passed",
+            "audio": "issues",
+            "online": "unknown"
+          },
+          "controllers": [],
+          "requirements": [
+            {
+              "en": "Tested with the no-CrossOver prototype from #32 (not in a release yet): CrossOver was not installed; Highball took D3DMetal from Apple's Game Porting Toolkit 3.0.",
+              "it": "Provato con il prototipo senza CrossOver di #32 (non ancora in una release): CrossOver non era installato; Highball usava D3DMetal dal Game Porting Toolkit 3.0 di Apple."
+            },
+            {
+              "en": "Settings: exclusive fullscreen at 1728×1117, 90 FPS limit, VSync off; textures and shadows High, shading, vegetation and water Medium, particles Normal, temporal anti-aliasing, SSAO and bloom on, asset preloading on.",
+              "it": "Impostazioni: schermo intero esclusivo a 1728×1117, limite a 90 FPS, VSync disattivato; texture e ombre Alta, ombreggiatura, vegetazione e acqua Media, particelle Normale, antialiasing temporale, SSAO e bloom attivi, precaricamento delle risorse attivo."
+            },
+            {
+              "en": "Audio: on a stock install, music, AI chat lines and unit sounds loop and unit voices arrive late. The game streams its sounds from Game/Sound/Sound.bar, where every sound entry is scrambled, and unscrambling under Rosetta is slower than playback (a 0.5 s chunk took about 0.44 s to fill; one 2 s fill took 15 s), so Wine replays stale audio. The community 'Audio Bug Fix' mod (in-game mod browser) fixes effects and voices but not music and AI chat, which are still read from the archive. A local rebuild of Sound.bar from the mod's files, keeping each entry's offset and size and changing its archive flag from 2 (scrambled) to 0 (plain), fixed all of it: 0 of 8,709 buffer fills took over 100 ms. Keep the original archive; a game update replaces it.",
+              "it": "Audio: con un'installazione standard musica, chat dell'IA e suoni delle unità vanno in loop e le voci delle unità arrivano in ritardo. Il gioco legge i suoni da Game/Sound/Sound.bar, dove ogni voce sonora è offuscata, e sotto Rosetta la decodifica è più lenta della riproduzione (un blocco di 0,5 s richiedeva circa 0,44 s; un riempimento di 2 s ne ha richiesti 15), quindi Wine ripete audio vecchio. La mod della community 'Audio Bug Fix' (browser delle mod nel gioco) corregge effetti e voci ma non musica e chat dell'IA, che vengono ancora lette dall'archivio. Una ricostruzione locale di Sound.bar dai file della mod, mantenendo offset e dimensione di ogni voce e cambiando il flag d'archivio da 2 (offuscato) a 0 (in chiaro), ha risolto tutto: 0 riempimenti su 8.709 hanno superato 100 ms. Conservare l'archivio originale; un aggiornamento del gioco lo sostituisce."
+            },
+            {
+              "en": "Exit: quitting from the main menu closes the game; closing the window hangs until MACxus Stop. Wine's DirectSound HelBuflen setting has no effect on the audio problem.",
+              "it": "Uscita: uscire dal menu principale chiude il gioco; chiudere la finestra lo blocca finché non si usa Stop in MACxus. L'impostazione DirectSound HelBuflen di Wine non ha effetto sul problema audio."
+            },
+            {
+              "en": "Cloud saves: the first session downloaded 3 files from the Xbox cloud. Later launches stopped cloud sync with E_GS_CONTAINER_NOT_IN_SYNC (0x8083000a): two save containers had local changes that were never uploaded while the cloud copy had changed, so the game continued with local saves only.",
+              "it": "Salvataggi cloud: la prima sessione ha scaricato 3 file dal cloud Xbox. Gli avvii successivi hanno interrotto la sincronizzazione con E_GS_CONTAINER_NOT_IN_SYNC (0x8083000a): due contenitori avevano modifiche locali mai caricate mentre la copia cloud era cambiata, quindi il gioco ha continuato solo con salvataggi locali."
+            }
+          ],
+          "summary": {
+            "en": "Skirmish matches play at about 77 FPS (12.5 ms of GPU time per frame) with the settings below; the Bink intro video plays. Audio needs the Sound.bar rebuild described below; without it, music and sounds loop. Direct3D 11.",
+            "it": "Le partite schermaglia girano a circa 77 FPS (12,5 ms di GPU per frame) con le impostazioni indicate; il video introduttivo Bink si riproduce. L'audio richiede la ricostruzione di Sound.bar descritta sotto; senza, musica e suoni vanno in loop. Direct3D 11."
+          },
+          "sources": [
+            {
+              "kind": "community",
+              "url": "https://github.com/fladnaG86/MACxus/issues/32"
+            }
+          ]
+        },
+        {
+          "id": "age-of-empires-iii-de-highball-gptk-dxmt-m1pro",
+          "result": "issues",
+          "layer": "highball",
+          "layerVersion": "engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer",
+          "architecture": "x86_64-rosetta",
+          "macOS": "27.2",
+          "chip": "M1 Pro",
+          "macModel": "MacBook Pro (16-core GPU, 32 GB)",
+          "macxusVersion": "0.3.11 (main 34955e6) + #32 prototype",
+          "gameVersion": "100.19.18806.0",
+          "runtimeVersion": "xodus-nexus-runtime-11.0-20261022-gf4adc821",
+          "graphics": {
+            "backend": "dxmt",
+            "version": "v0.81 (Sikarugir Template 1.0.31)"
+          },
+          "testedAt": "2026-12-15",
+          "scope": [
+            "launch",
+            "menu"
+          ],
+          "checks": {
+            "launch": "passed",
+            "gameplay": "unknown",
+            "video": "issues",
+            "audio": "issues",
+            "online": "unknown"
+          },
+          "controllers": [],
+          "requirements": [
+            {
+              "en": "Tested with the no-CrossOver prototype from #32 (not in a release yet): CrossOver was not installed; Highball took D3DMetal from Apple's Game Porting Toolkit 3.0.",
+              "it": "Provato con il prototipo senza CrossOver di #32 (non ancora in una release): CrossOver non era installato; Highball usava D3DMetal dal Game Porting Toolkit 3.0 di Apple."
+            },
+            {
+              "en": "Launch option: CX_GRAPHICS_BACKEND=dxmt %command%",
+              "it": "Opzione di avvio: CX_GRAPHICS_BACKEND=dxmt %command%"
+            }
+          ],
+          "summary": {
+            "en": "Starts, but menu text labels render broken and frame pacing is worse than with D3DMetal. Tested on the stock sound archive, with the same audio looping as D3DMetal. Use D3DMetal (the default) instead.",
+            "it": "Si avvia, ma le etichette di testo dei menu sono visualizzate male e il ritmo dei frame è peggiore che con D3DMetal. Provato con l'archivio sonoro standard, con lo stesso loop audio di D3DMetal. Usare D3DMetal (predefinito)."
+          },
+          "sources": [
+            {
+              "kind": "community",
+              "url": "https://github.com/fladnaG86/MACxus/issues/32"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
