@@ -31,6 +31,7 @@ Cells show every reported outcome for that layer; conflicting reports stay visib
 | [Minecraft Dungeons II](compatibility/games/minecraft-dungeons-ii.md#english) | [✅ Works (reported)](compatibility/games/minecraft-dungeons-ii.md#en-minecraft-dungeons-ii-highball-m1max) | — | — | — | — |
 | [Nine Sols](compatibility/games/nine-sols.md#english) | — | [✅ Works (reported)](compatibility/games/nine-sols.md#en-nine-sols-crossover-m4pro) | — | — | — |
 | [Super Meat Boy 3D](compatibility/games/super-meat-boy-3d.md#english) | [✅ Works (reported)](compatibility/games/super-meat-boy-3d.md#en-super-meat-boy-3d-highball-m1max) | — | — | — | — |
+| [This War of Mine: Final Cut](compatibility/games/this-war-of-mine-final-cut.md#english) | [✅ Works (reported) (2)](compatibility/games/this-war-of-mine-final-cut.md#english)<br>[⚠️ Works with limits](compatibility/games/this-war-of-mine-final-cut.md#en-this-war-of-mine-final-cut-highball-gptk-dxvk-m1pro) | — | — | — | — |
 | [TUNIC](compatibility/games/tunic.md#english) | — | [✅ Works (reported)](compatibility/games/tunic.md#en-tunic-crossover-m1max) | — | — | — |
 | [Vampire Survivors](compatibility/games/vampire-survivors.md#english) | [✅ Works (reported)](compatibility/games/vampire-survivors.md#en-vampire-survivors-highball-m1max) | — | — | — | — |
 | [Warhammer 40,000: Space Marine 2](compatibility/games/space-marine-2.md#english) | [✅ Works (offline)](compatibility/games/space-marine-2.md#en-space-marine-2-highball-m1max) | — | — | — | — |
@@ -69,6 +70,7 @@ Le celle mostrano tutti gli esiti riportati per quel motore; i risultati discord
 | [Minecraft Dungeons II](compatibility/games/minecraft-dungeons-ii.md#italiano) | [✅ Funziona (segnalato)](compatibility/games/minecraft-dungeons-ii.md#it-minecraft-dungeons-ii-highball-m1max) | — | — | — | — |
 | [Nine Sols](compatibility/games/nine-sols.md#italiano) | — | [✅ Funziona (segnalato)](compatibility/games/nine-sols.md#it-nine-sols-crossover-m4pro) | — | — | — |
 | [Super Meat Boy 3D](compatibility/games/super-meat-boy-3d.md#italiano) | [✅ Funziona (segnalato)](compatibility/games/super-meat-boy-3d.md#it-super-meat-boy-3d-highball-m1max) | — | — | — | — |
+| [This War of Mine: Final Cut](compatibility/games/this-war-of-mine-final-cut.md#italiano) | [✅ Funziona (segnalato) (2)](compatibility/games/this-war-of-mine-final-cut.md#italiano)<br>[⚠️ Funziona con limiti](compatibility/games/this-war-of-mine-final-cut.md#it-this-war-of-mine-final-cut-highball-gptk-dxvk-m1pro) | — | — | — | — |
 | [TUNIC](compatibility/games/tunic.md#italiano) | — | [✅ Funziona (segnalato)](compatibility/games/tunic.md#it-tunic-crossover-m1max) | — | — | — |
 | [Vampire Survivors](compatibility/games/vampire-survivors.md#italiano) | [✅ Funziona (segnalato)](compatibility/games/vampire-survivors.md#it-vampire-survivors-highball-m1max) | — | — | — | — |
 | [Warhammer 40,000: Space Marine 2](compatibility/games/space-marine-2.md#italiano) | [✅ Funziona (offline)](compatibility/games/space-marine-2.md#it-space-marine-2-highball-m1max) | — | — | — | — |

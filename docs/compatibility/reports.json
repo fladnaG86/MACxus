@@ -1103,6 +1103,163 @@
           ]
         }
       ]
+    },
+    {
+      "id": "this-war-of-mine-final-cut",
+      "title": "This War of Mine: Final Cut",
+      "store": "microsoft-store",
+      "storeId": "9MT6TG9CXR2H",
+      "reports": [
+        {
+          "id": "this-war-of-mine-final-cut-highball-gptk-d3dmetal-m1pro",
+          "result": "works",
+          "layer": "highball",
+          "layerVersion": "engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer",
+          "architecture": "x86_64-rosetta",
+          "macOS": "27.2",
+          "chip": "M1 Pro",
+          "macModel": "MacBook Pro (16-core GPU, 32 GB)",
+          "macxusVersion": "0.3.11 (main 34955e6) + #32 prototype",
+          "gameVersion": "1.1.3.0",
+          "runtimeVersion": "xodus-nexus-runtime-11.0-20261022-gf4adc821",
+          "graphics": {
+            "backend": "d3dmetal",
+            "version": "Game Porting Toolkit 3.0"
+          },
+          "testedAt": "2026-12-15",
+          "scope": [
+            "launch",
+            "menu",
+            "gameplay"
+          ],
+          "checks": {
+            "launch": "passed",
+            "gameplay": "passed",
+            "video": "unknown",
+            "audio": "passed",
+            "online": "unknown"
+          },
+          "controllers": [],
+          "requirements": [
+            {
+              "en": "Tested with the no-CrossOver prototype from #32 (not in a release yet): CrossOver was not installed; Highball took D3DMetal from Apple's Game Porting Toolkit 3.0.",
+              "it": "Provato con il prototipo senza CrossOver di #32 (non ancora in una release): CrossOver non era installato; Highball usava D3DMetal dal Game Porting Toolkit 3.0 di Apple."
+            }
+          ],
+          "summary": {
+            "en": "Played for several minutes at the highest settings at 1728×1117: a steady 120 FPS (display cap), about 6.0 ms of GPU time per frame, with good audio. Clean exit.",
+            "it": "Giocato per diversi minuti alle impostazioni massime a 1728×1117: 120 FPS stabili (limite del display), circa 6,0 ms di GPU per frame, audio buono. Uscita pulita."
+          },
+          "sources": [
+            {
+              "kind": "community",
+              "url": "https://github.com/fladnaG86/MACxus/issues/32"
+            }
+          ]
+        },
+        {
+          "id": "this-war-of-mine-final-cut-highball-gptk-dxmt-m1pro",
+          "result": "works",
+          "layer": "highball",
+          "layerVersion": "engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer",
+          "architecture": "x86_64-rosetta",
+          "macOS": "27.2",
+          "chip": "M1 Pro",
+          "macModel": "MacBook Pro (16-core GPU, 32 GB)",
+          "macxusVersion": "0.3.11 (main 34955e6) + #32 prototype",
+          "gameVersion": "1.1.3.0",
+          "runtimeVersion": "xodus-nexus-runtime-11.0-20261022-gf4adc821",
+          "graphics": {
+            "backend": "dxmt",
+            "version": "v0.81 (Sikarugir Template 1.0.31)"
+          },
+          "testedAt": "2026-12-15",
+          "scope": [
+            "launch",
+            "menu",
+            "gameplay"
+          ],
+          "checks": {
+            "launch": "passed",
+            "gameplay": "passed",
+            "video": "unknown",
+            "audio": "unknown",
+            "online": "unknown"
+          },
+          "controllers": [],
+          "requirements": [
+            {
+              "en": "Tested with the no-CrossOver prototype from #32 (not in a release yet): CrossOver was not installed; Highball took D3DMetal from Apple's Game Porting Toolkit 3.0.",
+              "it": "Provato con il prototipo senza CrossOver di #32 (non ancora in una release): CrossOver non era installato; Highball usava D3DMetal dal Game Porting Toolkit 3.0 di Apple."
+            },
+            {
+              "en": "Launch option: CX_GRAPHICS_BACKEND=dxmt %command%",
+              "it": "Opzione di avvio: CX_GRAPHICS_BACKEND=dxmt %command%"
+            }
+          ],
+          "summary": {
+            "en": "Highest settings at 1728×1117: a steady 120 FPS (display cap), about 6.5 ms of GPU time per frame, with less memory than D3DMetal. DXMT logs 'Failed to get metal layer via MACDRV_ESCAPE_GET_SURFACE' once, then falls back and renders normally.",
+            "it": "Impostazioni massime a 1728×1117: 120 FPS stabili (limite del display), circa 6,5 ms di GPU per frame, con meno memoria di D3DMetal. DXMT registra una volta 'Failed to get metal layer via MACDRV_ESCAPE_GET_SURFACE', poi ripiega e mostra il gioco normalmente."
+          },
+          "sources": [
+            {
+              "kind": "community",
+              "url": "https://github.com/fladnaG86/MACxus/issues/32"
+            }
+          ]
+        },
+        {
+          "id": "this-war-of-mine-final-cut-highball-gptk-dxvk-m1pro",
+          "result": "issues",
+          "layer": "highball",
+          "layerVersion": "engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer",
+          "architecture": "x86_64-rosetta",
+          "macOS": "27.2",
+          "chip": "M1 Pro",
+          "macModel": "MacBook Pro (16-core GPU, 32 GB)",
+          "macxusVersion": "0.3.11 (main 34955e6) + #32 prototype",
+          "gameVersion": "1.1.3.0",
+          "runtimeVersion": "xodus-nexus-runtime-11.0-20261022-gf4adc821",
+          "graphics": {
+            "backend": "dxvk",
+            "version": "1.10.3 async (Sikarugir) with MoltenVK 1.4.1"
+          },
+          "testedAt": "2026-12-15",
+          "scope": [
+            "launch",
+            "menu",
+            "gameplay"
+          ],
+          "checks": {
+            "launch": "passed",
+            "gameplay": "issues",
+            "video": "unknown",
+            "audio": "unknown",
+            "online": "unknown"
+          },
+          "controllers": [],
+          "requirements": [
+            {
+              "en": "Tested with the no-CrossOver prototype from #32 (not in a release yet): CrossOver was not installed; Highball took D3DMetal from Apple's Game Porting Toolkit 3.0.",
+              "it": "Provato con il prototipo senza CrossOver di #32 (non ancora in una release): CrossOver non era installato; Highball usava D3DMetal dal Game Porting Toolkit 3.0 di Apple."
+            },
+            {
+              "en": "Launch option: CX_GRAPHICS_BACKEND=dxvk %command%. Needs the MoltenVK link from #32; without it the game crashes after 'VK_KHR_surface not supported'.",
+              "it": "Opzione di avvio: CX_GRAPHICS_BACKEND=dxvk %command%. Richiede il collegamento a MoltenVK di #32; senza, il gioco si chiude dopo 'VK_KHR_surface not supported'."
+            }
+          ],
+          "summary": {
+            "en": "Runs at 120 FPS (display cap) at the highest settings, about 7.1 ms of GPU time per frame, but stutters and is the least stable of the three renderers on its first run, while DXVK builds its state cache.",
+            "it": "Funziona a 120 FPS (limite del display) alle impostazioni massime, circa 7,1 ms di GPU per frame, ma al primo avvio scatta ed è il meno stabile dei tre renderer, mentre DXVK costruisce la propria cache di stato."
+          },
+          "sources": [
+            {
+              "kind": "community",
+              "url": "https://github.com/fladnaG86/MACxus/issues/32"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
