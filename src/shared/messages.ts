@@ -522,6 +522,8 @@ export const italianMessages = {
   "Installing the Highball engine…": "Installazione del motore Highball…",
   " {value0} of {value1}": " {value0} di {value1}",
   "Install Highball engine": "Installa motore Highball",
+  "Add Highball renderers": "Aggiungi i renderer di Highball",
+  "Optional renderers (DXMT, DXVK) are not installed yet. Choose one per game with CX_GRAPHICS_BACKEND=dxmt or =dxvk in its launch options.": "I renderer opzionali (DXMT, DXVK) non sono ancora installati. Scegline uno per gioco con CX_GRAPHICS_BACKEND=dxmt o =dxvk nelle opzioni di avvio.",
   "Installation dialog is unavailable.": "La finestra di installazione non è disponibile.",
   "Choose files to install": "Scegli i file da installare",
   "Choose the package you want to install from this Store offer. Xodus checks your license before downloading.": "Scegli il pacchetto da installare da questa offerta Store. Xodus verifica la licenza prima del download.",
