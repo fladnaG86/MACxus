@@ -1,0 +1,635 @@
+macOS: owned add-ons, DLC packages and mounts for XStore/XPackage.
+
+--- a/dlls/xgameruntime/main.c
++++ b/dlls/xgameruntime/main.c
+@@ -176,6 +176,7 @@
+ 
+     xmlFreeDoc( config );
+     initializeCalled = TRUE;
++    xstore_prefetch_owned();
+     return S_OK;
+ 
+ badconfig:
+--- a/dlls/xgameruntime/private.h
++++ b/dlls/xgameruntime/private.h
+@@ -69,6 +69,8 @@
+ extern char *storeId;
+ struct _xmlNode;
+ HRESULT xstore_configure( struct _xmlNode *root );
++void xstore_prefetch_owned( void );
++BOOL xstore_product_owned( const char *store );
+ void xpackage_configure( struct _xmlNode *root );
+ HRESULT xpackage_query_identifier( const char *store, SIZE_T size, char *identifier );
+ HRESULT xpackage_query_content_store( const char *identifier, SIZE_T size, char *store );
+--- a/dlls/xgameruntime/xpackage.c
++++ b/dlls/xgameruntime/xpackage.c
+@@ -32,6 +32,11 @@
+  * interfaces. Keep every newer slot in place when supplying its older entries. */
+ static const GUID legacy_package_iid =
+     {0xbe3f3e9f,0xc4b3,0x424d,{0x9a,0x95,0xd1,0xaf,0x06,0x05,0x59,0xa5}};
++/* Asked for by Age of Empires III: Definitive Edition (an older GDK build).
++ * Without it the title's DLC package enumeration fails and owned add-ons stay
++ * locked. It is served by the same common-prefix vtable as the IIDs above. */
++static const GUID legacy_package_iid_aoe3 =
++    {0x9899272d,0xa086,0x4c47,{0xb1,0x36,0x6e,0xbe,0x37,0xd8,0x9a,0x94}};
+ static HRESULT enumerate_current_package( XPackageKind, XPackageEnumerationScope, void *, XPackageEnumerationCallback * );
+ static HRESULT WINAPI x_package_XPackageEnumerateFeatures( IXPackageImpl4 *, const char *, void *, XPackageFeatureEnumerationCallback * );
+ 
+@@ -57,6 +62,7 @@
+     if (!iid) return E_INVALIDARG;
+     if (IsEqualGUID( iid, &IID_IUnknown       ) ||
+         IsEqualGUID( iid, &legacy_package_iid ) ||
++        IsEqualGUID( iid, &legacy_package_iid_aoe3 ) ||
+         IsEqualGUID( iid, &IID_IXPackageImpl  ) ||
+         IsEqualGUID( iid, &IID_IXPackageImpl2 ) ||
+         IsEqualGUID( iid, &IID_IXPackageImpl3 ) ||
+@@ -399,33 +405,85 @@
+     FIXME( "iface %p, token %p, wait %d stub!\n", iface, &token, wait );
+     return TRUE;
+ }
++
++/* An installed content package is already extracted on disk, so mounting it
++ * hands out its directory. It is only mounted when the signed license receipt
++ * shows the user owns the product: discovery alone never grants a mount. */
++#define CONTENT_MOUNT_MAGIC 0x544e4d58
++struct content_mount
++{
++    DWORD magic;
++    char path[MAX_PATH * 3];
++};
+ 
++static struct content_mount *content_mount_from_handle( XPackageMountHandle mount )
++{
++    struct content_mount *impl = (struct content_mount *)mount;
++    return impl && impl->magic == CONTENT_MOUNT_MAGIC ? impl : NULL;
++}
++
+ static HRESULT WINAPI x_package_XPackageMountLegacy( IXPackageImpl4 *iface,
+     const char *identifier, XPackageMountHandle *mount )
+ {
+-    FIXME( "iface %p, identifier %s, mount %p: content mounting unsupported.\n", iface, debugstr_a(identifier), mount );
++    struct content_mount *impl;
++    WCHAR path[MAX_PATH];
++    char store[13];
++    HRESULT hr;
++
++    TRACE( "iface %p, identifier %s, mount %p.\n", iface, debugstr_a(identifier), mount );
+     if (!mount) return E_INVALIDARG;
+     *mount = NULL;
+     if (!identifier || !identifier[0]) return E_INVALIDARG;
+-    /* Do not turn an installation lookup into a licensed mount. */
+-    return E_NOTIMPL;
++    if (FAILED(hr = content_find_path( identifier, path, store )))
++    {
++        TRACE( "%s is not an installed content package of this title.\n", debugstr_a(identifier) );
++        return hr;
++    }
++    if (!xstore_product_owned( store ))
++    {
++        TRACE( "%s (%s) is not owned; not mounting.\n", debugstr_a(identifier), debugstr_a(store) );
++        return E_ACCESSDENIED;
++    }
++    if (!(impl = calloc( 1, sizeof(*impl) ))) return E_OUTOFMEMORY;
++    impl->magic = CONTENT_MOUNT_MAGIC;
++    if (!WideCharToMultiByte( CP_UTF8, 0, path, -1, impl->path, sizeof(impl->path), NULL, NULL ))
++    {
++        free( impl );
++        return E_FAIL;
++    }
++    TRACE( "mounted %s (%s) at %s.\n", debugstr_a(identifier), debugstr_a(store), debugstr_a(impl->path) );
++    *mount = (XPackageMountHandle)impl;
++    return S_OK;
+ }
+ 
+ static HRESULT WINAPI x_package_XPackageGetMountPathSize( IXPackageImpl4 *iface, XPackageMountHandle mount, SIZE_T *pathSize )
+ {
+-    FIXME( "iface %p, mount %p, pathSize %p stub!\n", iface, mount, pathSize );
+-    return E_NOTIMPL;
++    struct content_mount *impl = content_mount_from_handle( mount );
++    TRACE( "iface %p, mount %p, pathSize %p.\n", iface, mount, pathSize );
++    if (!impl || !pathSize) return E_INVALIDARG;
++    *pathSize = strlen( impl->path ) + 1;
++    return S_OK;
+ }
+ 
+ static HRESULT WINAPI x_package_XPackageGetMountPath( IXPackageImpl4 *iface, XPackageMountHandle mount, SIZE_T pathSize, char *path )
+ {
+-    FIXME( "iface %p, mount %p, pathSize %Iu, path %p stub!\n", iface, mount, pathSize, path );
+-    return E_NOTIMPL;
++    struct content_mount *impl = content_mount_from_handle( mount );
++    SIZE_T length;
++    TRACE( "iface %p, mount %p, pathSize %Iu, path %p.\n", iface, mount, pathSize, path );
++    if (!impl || !path) return E_INVALIDARG;
++    length = strlen( impl->path ) + 1;
++    if (pathSize < length) return E_NOT_SUFFICIENT_BUFFER;
++    memcpy( path, impl->path, length );
++    return S_OK;
+ }
+ 
+ static void WINAPI x_package_XPackageCloseMountHandle( IXPackageImpl4 *iface, XPackageMountHandle mount )
+ {
+-    FIXME( "iface %p, mount %p stub!\n", iface, mount );
++    struct content_mount *impl = content_mount_from_handle( mount );
++    TRACE( "iface %p, mount %p.\n", iface, mount );
++    if (!impl) return;
++    impl->magic = 0;
++    free( impl );
+ }
+ 
+ static HRESULT WINAPI x_package_XPackageGetIdentifierLegacy( IXPackageImpl4 *iface,
+--- a/dlls/xgameruntime/xpackage_content.h
++++ b/dlls/xgameruntime/xpackage_content.h
+@@ -290,6 +290,8 @@
+     if (!(package = calloc(1, sizeof(*package)))) return E_OUTOFMEMORY;
+     if (content_load(path, package))
+     {
++        TRACE("package %s store %s content %d parent %s allowed[0] %s.\n", debugstr_w(path), debugstr_a(package->store),
++              package->content, debugstr_a(package->dependency), package->allowed_count ? debugstr_a(package->allowed[0]) : "-");
+         for (i = 0; i < snapshot->count; i++)
+             if (package->content && snapshot->packages[i].content && !strcmp(package->identifier, snapshot->packages[i].identifier))
+             {
+@@ -302,6 +304,7 @@
+         if (snapshot->count == CONTENT_MAX_PACKAGES) { free(package); return HRESULT_FROM_WIN32(ERROR_MORE_DATA); }
+         snapshot->packages[snapshot->count++] = *package;
+     }
++    else TRACE("not a package: %s.\n", debugstr_w(path));
+     free(package);
+     return S_OK;
+ }
+@@ -337,10 +340,10 @@
+ 
+ static HRESULT content_discover( struct content_snapshot *snapshot )
+ {
+-    WCHAR path[MAX_PATH], file[MAX_PATH], *sep, *roots, *next;
++    WCHAR path[MAX_PATH], file[MAX_PATH], parent[MAX_PATH] = {0}, *sep, *roots, *next;
+     DWORD length;
+     UINT i;
+-    HRESULT hr = S_OK;
++    HRESULT hr = S_OK, parent_hr;
+     if (GetModuleFileNameW(NULL, path, MAX_PATH) && (sep = wcsrchr(path, '\\')))
+     {
+         *sep = 0;
+@@ -350,8 +353,11 @@
+             {
+                 hr = content_scan(snapshot, path);
+                 if (SUCCEEDED(hr) && content_join(path, L"DLC", file)) hr = content_scan(snapshot, file);
++                /* The parent is scanned last and best-effort: a launcher may run the
++                 * title from a mirror inside a crowded temporary directory, and that
++                 * must not hide explicitly supplied content roots. */
+                 if (SUCCEEDED(hr) && (sep = wcsrchr(path, '\\')) && sep > path + 2)
+-                { *sep = 0; hr = content_scan(snapshot, path); }
++                { *sep = 0; wcscpy(parent, path); }
+                 break;
+             }
+             if (!(sep = wcsrchr(path, '\\')) || sep <= path + 2) break;
+@@ -360,11 +366,12 @@
+     }
+     if (FAILED(hr)) return hr;
+     length = GetEnvironmentVariableW(L"XODUS_CONTENT_ROOTS", NULL, 0);
+-    if (!length) return S_OK;
++    if (!length) goto scan_parent;
+     if (length > 32768) return E_INVALIDARG;
+     if (!(roots = malloc(length * sizeof(*roots)))) return E_OUTOFMEMORY;
+     roots[0] = 0;
+     if (GetEnvironmentVariableW(L"XODUS_CONTENT_ROOTS", roots, length) >= length) { free(roots); return E_INVALIDARG; }
++    TRACE("content roots %s.\n", debugstr_w(roots));
+     for (sep = roots, i = 0; sep && *sep; sep = next)
+     {
+         next = wcschr(sep, ';'); if (next) *next++ = 0;
+@@ -372,7 +379,11 @@
+         if (FAILED(hr = content_scan(snapshot, sep))) break;
+     }
+     free(roots);
+-    return hr;
++    if (FAILED(hr)) return hr;
++scan_parent:
++    if (parent[0] && FAILED(parent_hr = content_scan(snapshot, parent)))
++        TRACE("parent %s not fully scanned, hr %#lx; continuing.\n", debugstr_w(parent), parent_hr);
++    return S_OK;
+ }
+ 
+ static BOOL content_parent_allowed( const struct content_package *package, const char *identity, const char *store )
+@@ -411,10 +422,12 @@
+     AcquireSRWLockShared(&content_config_lock);
+     snapshot->current = content_current;
+     ReleaseSRWLockShared(&content_config_lock);
++    TRACE("scope %d, current game %s / %s.\n", scope, debugstr_a(snapshot->current.identity), debugstr_a(snapshot->current.store));
+     if (!content_id(snapshot->current.store) || !snapshot->current.identity[0]) { free(snapshot); return S_OK; }
+     if (SUCCEEDED(hr = content_discover(snapshot)))
+     {
+         for (i = 0; i < snapshot->count; i++) if (content_matches(snapshot, &snapshot->packages[i], scope)) count++;
++        TRACE("discovered %u packages, %u match.\n", snapshot->count, count);
+         for (i = 0; i < snapshot->count; i++)
+         {
+             const struct content_package *package = &snapshot->packages[i];
+@@ -424,13 +437,39 @@
+             details.kind = XPackageKind_Content; details.displayName = package->display;
+             details.description = package->description; details.publisher = package->publisher;
+             details.storeId = package->store; details.index = index++; details.count = count;
++            TRACE("  reporting %s (%s).\n", debugstr_a(package->store), debugstr_a(package->identifier));
+             if (!callback(context, &details)) break;
+         }
+     }
++    TRACE("-> hr %#lx.\n", hr);
+     free(snapshot);
+     return hr;
+ }
+ 
++/* Finds an installed content package of the current title by identifier. */
++static HRESULT content_find_path( const char *identifier, WCHAR *path, char *store )
++{
++    struct content_snapshot *snapshot;
++    HRESULT hr;
++    UINT i;
++    if (!(snapshot = calloc(1, sizeof(*snapshot)))) return E_OUTOFMEMORY;
++    AcquireSRWLockShared(&content_config_lock);
++    snapshot->current = content_current;
++    ReleaseSRWLockShared(&content_config_lock);
++    hr = E_INVALIDARG;
++    if (content_id(snapshot->current.store) && snapshot->current.identity[0] && SUCCEEDED(content_discover(snapshot)))
++        for (i = 0; i < snapshot->count; i++)
++        {
++            const struct content_package *package = &snapshot->packages[i];
++            if (!content_matches(snapshot, package, XPackageEnumerationScope_ThisOnly) || strcmp(package->identifier, identifier)) continue;
++            wcscpy(path, package->path); memcpy(store, package->store, sizeof(package->store));
++            hr = S_OK;
++            break;
++        }
++    free(snapshot);
++    return hr;
++}
++
+ struct content_identifier_query
+ {
+     const char *store;
+--- a/dlls/xgameruntime/xstore.c
++++ b/dlls/xgameruntime/xstore.c
+@@ -108,11 +108,114 @@
+  * "storeId<TAB>kind<TAB>title" line each. Requested ids found there are
+  * returned as catalog entries that are NOT in the user's collection, like the
+  * Windows store does for unowned upsell offers; unknown ids are left out. */
++/* Owned add-ons are fetched once, in the background, as soon as the runtime is
++ * initialized, and XStoreQueryProducts answers from that verified receipt at
++ * once. A live receipt fetch takes about 15 s, and a title may reuse its
++ * XAsyncBlock for another call before then, which loses the result. */
++static SRWLOCK owned_lock = SRWLOCK_INIT;
++static struct entitled_snapshot *owned_cache;
++static HANDLE owned_ready;
++static LONG owned_started;
++
++static DWORD WINAPI owned_prefetch_worker( void *arg )
++{
++    struct entitled_snapshot *snapshot = NULL;
++    char *request = arg;
++    LONG canceled = 0;
++    HRESULT hr = entitled_fetch( request, &canceled, &snapshot );
++    free( request );
++    TRACE( "owned add-on prefetch hr %#lx, %u products.\n", hr, snapshot ? snapshot->count : 0 );
++    if (SUCCEEDED(hr) && snapshot)
++    {
++        /* The receipt only proves product, SKU and end date. A Windows store
++         * reports owned durables with quantity 1, past acquisition/start dates
++         * and empty (never NULL) strings; titles may test any of these. */
++        time_t past = time( NULL ) - 30 * 86400;
++        UINT32 n, k;
++        for (n = 0; n < snapshot->count; n++)
++        {
++            XStoreProduct *product = &snapshot->products[n];
++            if (!product->linkUri) product->linkUri = strdup( "" );
++            for (k = 0; k < product->skusCount; k++)
++            {
++                XStoreCollectionData *data = &product->skus[k].collectionData;
++                if (!data->quantity) data->quantity = 1;
++                if (!data->acquiredDate) data->acquiredDate = past;
++                if (!data->startDate) data->startDate = past;
++                if (!data->campaignId) data->campaignId = strdup( "" );
++                if (!data->developerOfferId) data->developerOfferId = strdup( "" );
++                TRACE( "  %s sku %s quantity %u trial %d end %I64d.\n", debugstr_a( product->storeId ), debugstr_a( product->skus[k].skuId ),
++                       data->quantity, data->isTrial, (INT64)data->endDate );
++            }
++        }
++        AcquireSRWLockExclusive( &owned_lock );
++        owned_cache = snapshot;
++        ReleaseSRWLockExclusive( &owned_lock );
++    }
++    else if (snapshot) entitled_snapshot_release( snapshot );
++    SetEvent( owned_ready );
++    return 0;
++}
++
++void xstore_prefetch_owned( void )
++{
++    char *request = NULL;
++    HANDLE thread;
++    if (InterlockedCompareExchange( &owned_started, 1, 0 )) return;
++    if (!(owned_ready = CreateEventW( NULL, TRUE, FALSE, NULL ))) return;
++    if (!entitled_related_count || FAILED(entitled_request( 31, NULL, 0, &request )))
++    {
++        SetEvent( owned_ready );
++        return;
++    }
++    if (!(thread = CreateThread( NULL, 0, owned_prefetch_worker, request, 0, NULL )))
++    {
++        free( request );
++        SetEvent( owned_ready );
++        return;
++    }
++    CloseHandle( thread );
++}
++
++/* Returns a referenced snapshot of the owned add-ons while their signed
++ * receipt is still valid, waiting up to timeout ms for the prefetch. */
++static struct entitled_snapshot *owned_acquire( DWORD timeout )
++{
++    struct entitled_snapshot *snapshot = NULL;
++    if (!owned_ready) return NULL;
++    if (WaitForSingleObject( owned_ready, timeout ) != WAIT_OBJECT_0)
++    {
++        TRACE( "owned add-ons not ready after %lu ms.\n", timeout );
++        return NULL;
++    }
++    AcquireSRWLockShared( &owned_lock );
++    if (owned_cache && owned_cache->proof_until > (UINT64)time( NULL ))
++    {
++        snapshot = owned_cache;
++        InterlockedIncrement( &snapshot->refs );
++    }
++    ReleaseSRWLockShared( &owned_lock );
++    return snapshot;
++}
++
++BOOL xstore_product_owned( const char *store )
++{
++    struct entitled_snapshot *snapshot = owned_acquire( 5000 );
++    BOOL owned = FALSE;
++    UINT32 n;
++    if (!snapshot) return FALSE;
++    for (n = 0; n < snapshot->count && !owned; n++)
++        owned = snapshot->products[n].storeId && !strcmp( snapshot->products[n].storeId, store ) && snapshot->products[n].isInUserCollection;
++    entitled_snapshot_release( snapshot );
++    return owned;
++}
++
+ struct store_products_query
+ {
+     XStoreProductKind kinds;
+     SIZE_T count;
+     char ids[64][13];
++    struct entitled_snapshot *owned;
+ };
+ 
+ static BOOL store_catalog_lookup( const char *id, XStoreProductKind *kind, char *title, SIZE_T title_size )
+@@ -205,7 +308,16 @@
+ 
+         case XAsyncOp_GetResult:
+             if (!data->buffer || data->bufferSize < sizeof(void *)) { hr = E_INVALIDARG; break; }
+-            snapshot = store_products_snapshot( data->context );
++            {
++                struct store_products_query *query = data->context;
++                if (query->owned)
++                {
++                    snapshot = query->owned;
++                    query->owned = NULL;
++                    snapshot->valid_until = (UINT64)time( NULL ) + 60;
++                }
++                else snapshot = store_products_snapshot( query );
++            }
+             page = calloc( 1, sizeof(*page) );
+             if (!snapshot || !page) { if (snapshot) entitled_snapshot_release( snapshot ); free( page ); hr = E_OUTOFMEMORY; break; }
+             page->refs = 1;
+@@ -220,6 +332,8 @@
+             break;
+ 
+         case XAsyncOp_Cleanup:
++            if (((struct store_products_query *)data->context)->owned)
++                entitled_snapshot_release( ((struct store_products_query *)data->context)->owned );
+             free( data->context );
+             hr = S_OK;
+             break;
+@@ -246,16 +360,18 @@
+     TRACE( "iface %p, storeContextHandle %p, productKinds %#x, storeIds %p, storeIdsCount %Iu, actionFilters %p, actionFiltersCount %Iu, async %p.\n", iface, storeContextHandle, productKinds, storeIds, storeIdsCount, actionFilters, actionFiltersCount, async );
+ 
+     if (!storeContextHandle || !async || (storeIdsCount && !storeIds)) return E_INVALIDARG;
++    for (i = 0; i < storeIdsCount; i++) TRACE( "  storeIds[%Iu] %s\n", i, debugstr_a( storeIds[i] ) );
+     if (!(query = calloc( 1, sizeof(*query) ))) return E_OUTOFMEMORY;
+     query->kinds = productKinds;
++    query->owned = owned_acquire( 5000 );
++    TRACE( "answering with %s.\n", query->owned ? "owned add-ons from the license receipt" : "unowned catalog entries" );
+     for (i = 0; i < storeIdsCount && query->count < ARRAY_SIZE(query->ids); i++)
+     {
+-        TRACE( "  storeIds[%Iu] %s\n", i, debugstr_a( storeIds[i] ) );
+         if (entitled_id( storeIds[i] )) memcpy( query->ids[query->count++], storeIds[i], 13 );
+     }
+     if (FAILED(hr = QueryApiImpl( &CLSID_XThreadingImpl, &IID_IXThreadingImpl, (void **)&xthreading ))) { free( query ); return hr; }
+     hr = IXThreadingImpl_XAsyncBegin( xthreading, async, query, store_products_identity, "XStoreQueryProductsAsync", XStoreQueryProductsProvider );
+-    if (FAILED(hr)) free( query );
++    if (FAILED(hr)) { if (query->owned) entitled_snapshot_release( query->owned ); free( query ); }
+     IXThreadingImpl_Release( xthreading );
+     return hr;
+ }
+@@ -272,6 +388,7 @@
+     if (FAILED(hr = QueryApiImpl( &CLSID_XThreadingImpl, &IID_IXThreadingImpl, (void **)&xthreading ))) return hr;
+     hr = IXThreadingImpl_XAsyncGetResult( xthreading, async, store_products_identity, sizeof(void *), productQueryHandle, NULL );
+     IXThreadingImpl_Release( xthreading );
++    TRACE( "-> hr %#lx, handle %p.\n", hr, *productQueryHandle );
+     return hr;
+ }
+ 
+@@ -311,7 +428,9 @@
+ 
+ static HRESULT WINAPI x_store_XStoreEnumerateProductsQuery( IXStoreImpl6 *iface, const XStoreProductQueryHandle productQueryHandle, void *context, XStoreProductQueryCallback *callback )
+ {
+-    return entitled_enumerate(productQueryHandle, context, callback);
++    HRESULT hr = entitled_enumerate(productQueryHandle, context, callback);
++    TRACE( "handle %p -> hr %#lx.\n", productQueryHandle, hr );
++    return hr;
+ }
+ 
+ static BOOLEAN WINAPI x_store_XStoreProductsQueryHasMorePages( IXStoreImpl6 *iface, const XStoreProductQueryHandle productQueryHandle )
+@@ -341,12 +460,16 @@
+ 
+ static HRESULT WINAPI x_store_XStoreAcquireLicenseForPackageResult( IXStoreImpl6 *iface, XAsyncBlock *async, XStoreLicenseHandle *storeLicenseHandle )
+ {
+-    return package_license_result(async, storeLicenseHandle);
++    HRESULT hr = package_license_result(async, storeLicenseHandle);
++    TRACE( "async %p -> hr %#lx, license %p.\n", async, hr, storeLicenseHandle ? *storeLicenseHandle : NULL );
++    return hr;
+ }
+ 
+ static BOOLEAN WINAPI x_store_XStoreIsLicenseValid( IXStoreImpl6 *iface, const XStoreLicenseHandle storeLicenseHandle )
+ {
+-    return package_license_valid(storeLicenseHandle);
++    BOOLEAN valid = package_license_valid(storeLicenseHandle);
++    TRACE( "license %p -> %d.\n", storeLicenseHandle, valid );
++    return valid;
+ }
+ 
+ static void WINAPI x_store_XStoreCloseLicenseHandle( IXStoreImpl6 *iface, XStoreLicenseHandle storeLicenseHandle )
+--- a/dlls/xgameruntime/xstore_entitled.h
++++ b/dlls/xgameruntime/xstore_entitled.h
+@@ -49,7 +49,21 @@
+             }
+             xmlFree(value);
+         }
++    }
++    /* The launcher may add related products discovered from the Store
++     * catalog (addOnParent), for titles whose config declares none. */
++    {
++        char env[4096], *token, *context = NULL;
++        DWORD length = GetEnvironmentVariableA("NEXUS_RELATED_PRODUCT_IDS", env, sizeof(env));
++        if (length && length < sizeof(env))
++            for (token = strtok_s(env, ",;", &context); token; token = strtok_s(NULL, ",;", &context))
++            {
++                if (!entitled_id(token)) continue;
++                for (i = 0; i < count && strcmp(ids[i], token); i++);
++                if (i == count && count < 256) memcpy(ids[count++], token, 13);
++            }
+     }
++    TRACE("%u related products.\n", count);
+     memcpy(entitled_related, ids, count * 13);
+     entitled_related_count = count;
+     return S_OK;
+@@ -353,6 +367,15 @@
+             context->page->size = context->page_size; snapshot = NULL;
+         }
+     }
++    if (context->page && context->page->snapshot)
++    {
++        UINT32 n;
++        for (n = 0; n < context->page->snapshot->count; n++)
++            TRACE("  product %s owned %d skus %u.\n", debugstr_a(context->page->snapshot->products[n].storeId),
++                  context->page->snapshot->products[n].isInUserCollection, context->page->snapshot->products[n].skusCount);
++        TRACE("  %u products, valid for %lld s.\n", context->page->snapshot->count,
++              (long long)context->page->snapshot->valid_until - (long long)time(NULL));
++    }
+     if (snapshot) entitled_snapshot_release(snapshot);
+     if (InterlockedCompareExchange(&context->canceled, 0, 0)) hr = E_ABORT;
+     TRACE("entitled products completed hr=%08lx.\n", hr);
+@@ -414,21 +437,18 @@
+     return hr;
+ }
+ 
+-static HRESULT entitled_begin( XStoreContextHandle store, UINT32 kinds, UINT32 page_size, XAsyncBlock *async )
++/* Builds the receipt request for the parent product plus either the related
++ * products in MicrosoftGame.config (ids == NULL) or exactly the given ids. */
++static HRESULT entitled_request( UINT32 kinds, const char **ids, SIZE_T ids_count, char **out )
+ {
+-    struct entitled_async *context;
+     xmlDocPtr doc;
+     xmlNodePtr root;
+     xmlChar *bytes = NULL;
+     char kind[16], language[128] = "en-US", market[16] = "US";
+     WCHAR locale[85], country[16];
+-    UINT64 xuid, serial;
+     UINT32 i;
+     int size;
+-    HRESULT hr;
+-    if (!async || !kinds || (kinds & ~31) || !page_size) return E_INVALIDARG;
+-    page_size = min(page_size, ENTITLED_MAX_PRODUCTS);
+-    if (FAILED(hr = entitled_store_identity(store, &xuid, &serial))) return hr;
++    *out = NULL;
+     if (!entitled_id(storeId)) return E_GAME_MISSING_GAME_CONFIG;
+     if (GetUserDefaultLocaleName(locale, ARRAY_SIZE(locale)))
+         WideCharToMultiByte(CP_UTF8, 0, locale, -1, language, sizeof(language), NULL, NULL);
+@@ -439,24 +459,58 @@
+     xmlDocSetRootElement(doc, root);
+     snprintf(kind, sizeof(kind), "%u", kinds);
+     xmlNewTextChild(root, NULL, BAD_CAST "ParentProductId", BAD_CAST storeId);
+-    for (i = 0; i < entitled_related_count; i++)
+-        if (strcmp(storeId, entitled_related[i])) xmlNewTextChild(root, NULL, BAD_CAST "ProductId", BAD_CAST entitled_related[i]);
++    if (!ids)
++    {
++        for (i = 0; i < entitled_related_count; i++)
++            if (strcmp(storeId, entitled_related[i])) xmlNewTextChild(root, NULL, BAD_CAST "ProductId", BAD_CAST entitled_related[i]);
++    }
++    else
++    {
++        SIZE_T k, added = 0;
++        for (k = 0; k < ids_count && added < ENTITLED_MAX_PRODUCTS - 1; k++)
++        {
++            SIZE_T seen;
++            if (!ids[k] || !entitled_id(ids[k]) || !strcmp(storeId, ids[k])) continue;
++            for (seen = 0; seen < k && !(ids[seen] && !strcmp(ids[seen], ids[k])); seen++);
++            if (seen < k) continue;
++            xmlNewTextChild(root, NULL, BAD_CAST "ProductId", BAD_CAST ids[k]);
++            added++;
++        }
++    }
+     xmlNewTextChild(root, NULL, BAD_CAST "ProductKinds", BAD_CAST kind);
+     xmlNewTextChild(root, NULL, BAD_CAST "Market", BAD_CAST market);
+     xmlNewTextChild(root, NULL, BAD_CAST "Language", BAD_CAST language);
+     xmlDocDumpMemory(doc, &bytes, &size); xmlFreeDoc(doc);
+     if (!bytes) return E_OUTOFMEMORY;
+     if (size <= 0 || size > 60000) { xmlFree(bytes); return E_INVALIDARG; }
+-    context = calloc(1, sizeof(*context));
+-    if (context) { context->request = strdup((char *)bytes); context->page_size = page_size; }
++    *out = strdup((char *)bytes);
+     xmlFree(bytes);
+-    if (!context) return E_OUTOFMEMORY;
+-    if (!context->request) { free(context); return E_OUTOFMEMORY; }
++    return *out ? S_OK : E_OUTOFMEMORY;
++}
++
++static HRESULT entitled_begin_ids( XStoreContextHandle store, UINT32 kinds, UINT32 page_size,
++                                   const char **ids, SIZE_T ids_count, XAsyncBlock *async )
++{
++    struct entitled_async *context;
++    UINT64 xuid, serial;
++    char *request;
++    HRESULT hr;
++    if (!async || !kinds || (kinds & ~31) || !page_size) return E_INVALIDARG;
++    page_size = min(page_size, ENTITLED_MAX_PRODUCTS);
++    if (FAILED(hr = entitled_store_identity(store, &xuid, &serial))) return hr;
++    if (FAILED(hr = entitled_request(kinds, ids, ids_count, &request))) return hr;
++    if (!(context = calloc(1, sizeof(*context)))) { free(request); return E_OUTOFMEMORY; }
++    context->request = request; context->page_size = page_size;
+     context->store_serial = serial;
+     context->refresh = InterlockedIncrement64(&entitled_next_refresh);
+     return entitled_start(context, async, FALSE);
+ }
+ 
++static HRESULT entitled_begin( XStoreContextHandle store, UINT32 kinds, UINT32 page_size, XAsyncBlock *async )
++{
++    return entitled_begin_ids(store, kinds, page_size, NULL, 0, async);
++}
++
+ static HRESULT entitled_result( XAsyncBlock *async, XStoreProductQueryHandle *out, BOOL next )
+ {
+     IXThreadingImpl *threading;
+--- a/dlls/xgameruntime/xstore_package_license.h
++++ b/dlls/xgameruntime/xstore_package_license.h
+@@ -308,10 +308,13 @@
+     package_license_async_release(context);
+     return 0;
+ }
++
++static struct entitled_snapshot *owned_acquire( DWORD timeout );
+ 
+ static HRESULT WINAPI package_license_provider( XAsyncOp op, const XAsyncProviderData *data )
+ {
+     struct package_license_async *context = data->context;
++    struct entitled_snapshot *owned;
+     HANDLE worker;
+     HRESULT hr;
+     switch (op)
+@@ -320,6 +323,20 @@
+     case XAsyncOp_DoWork:
+         if (InterlockedCompareExchange(&context->started, 1, 0)) return E_PENDING;
+         if (InterlockedCompareExchange(&context->canceled, 0, 0)) return E_ABORT;
++        /* Answer from the receipt prefetched at initialization when it covers
++         * the product: titles may start one request per add-on on the same
++         * XAsyncBlock in quick succession, faster than a receipt fetch. */
++        if ((owned = owned_acquire(5000)))
++        {
++            hr = package_license_from_snapshot(owned, context->store, context->threading, &context->license);
++            entitled_snapshot_release(owned);
++            if (SUCCEEDED(hr))
++            {
++                TRACE("license for %s from the prefetched receipt.\n", debugstr_a(context->store));
++                IXThreadingImpl_XAsyncComplete(context->threading, data->async, S_OK, sizeof(void *));
++                return S_OK;
++            }
++        }
+         context->async = data->async;
+         InterlockedIncrement(&context->refs);
+         if (!(worker = CreateThread(NULL, 0, package_license_acquire_worker, context, 0, NULL)))
