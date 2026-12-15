@@ -19,6 +19,7 @@ Cells show every reported outcome for that layer; conflicting reports stay visib
 | --- | --- | --- | --- | --- | --- |
 | [007 First Light](compatibility/games/007-first-light.md#english) | — | — | [✅ Works (offline)](compatibility/games/007-first-light.md#en-bond-preview-rosetta-m5max) | [❌ Fails](compatibility/games/007-first-light.md#en-bond-preview-arm-launch) | — |
 | [Call of Duty (title/build not specified)](compatibility/games/call-of-duty.md#english) | — | — | — | — | [⛔ Blocked](compatibility/games/call-of-duty.md#en-call-of-duty-ricochet-limitation) |
+| [Darksiders Genesis](compatibility/games/darksiders-genesis.md#english) | [✅ Works (reported) (2)](compatibility/games/darksiders-genesis.md#english)<br>[❌ Fails](compatibility/games/darksiders-genesis.md#en-darksiders-genesis-highball-gptk-dxvk-m1pro) | — | — | — | — |
 | [Deep Rock Galactic](compatibility/games/deep-rock-galactic.md#english) | [✅ Works (reported)](compatibility/games/deep-rock-galactic.md#en-deep-rock-galactic-highball-m1max) | [✅ Works (reported)](compatibility/games/deep-rock-galactic.md#en-deep-rock-galactic-crossover-m1max) | — | — | — |
 | [Dice a Million](compatibility/games/dice-a-million.md#english) | [✅ Works (reported)](compatibility/games/dice-a-million.md#en-dice-a-million-highball-m1max) | — | — | — | — |
 | [Forza Horizon 5](compatibility/games/forza-horizon-5.md#english) | [⚠️ Works with limits](compatibility/games/forza-horizon-5.md#en-forza-horizon-5-highball-m1max-mac12) | — | — | — | — |
@@ -58,6 +59,7 @@ Le celle mostrano tutti gli esiti riportati per quel motore; i risultati discord
 | --- | --- | --- | --- | --- | --- |
 | [007 First Light](compatibility/games/007-first-light.md#italiano) | — | — | [✅ Funziona (offline)](compatibility/games/007-first-light.md#it-bond-preview-rosetta-m5max) | [❌ Non funziona](compatibility/games/007-first-light.md#it-bond-preview-arm-launch) | — |
 | [Call of Duty (title/build not specified)](compatibility/games/call-of-duty.md#italiano) | — | — | — | — | [⛔ Bloccato](compatibility/games/call-of-duty.md#it-call-of-duty-ricochet-limitation) |
+| [Darksiders Genesis](compatibility/games/darksiders-genesis.md#italiano) | [✅ Funziona (segnalato) (2)](compatibility/games/darksiders-genesis.md#italiano)<br>[❌ Non funziona](compatibility/games/darksiders-genesis.md#it-darksiders-genesis-highball-gptk-dxvk-m1pro) | — | — | — | — |
 | [Deep Rock Galactic](compatibility/games/deep-rock-galactic.md#italiano) | [✅ Funziona (segnalato)](compatibility/games/deep-rock-galactic.md#it-deep-rock-galactic-highball-m1max) | [✅ Funziona (segnalato)](compatibility/games/deep-rock-galactic.md#it-deep-rock-galactic-crossover-m1max) | — | — | — |
 | [Dice a Million](compatibility/games/dice-a-million.md#italiano) | [✅ Funziona (segnalato)](compatibility/games/dice-a-million.md#it-dice-a-million-highball-m1max) | — | — | — | — |
 | [Forza Horizon 5](compatibility/games/forza-horizon-5.md#italiano) | [⚠️ Funziona con limiti](compatibility/games/forza-horizon-5.md#it-forza-horizon-5-highball-m1max-mac12) | — | — | — | — |

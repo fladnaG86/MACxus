@@ -1260,6 +1260,192 @@
           ]
         }
       ]
+    },
+    {
+      "id": "darksiders-genesis",
+      "title": "Darksiders Genesis",
+      "store": "microsoft-store",
+      "storeId": "9NJ5X04M30HN",
+      "reports": [
+        {
+          "id": "darksiders-genesis-highball-gptk-d3dmetal-m1pro",
+          "result": "works",
+          "layer": "highball",
+          "layerVersion": "engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer",
+          "architecture": "x86_64-rosetta",
+          "macOS": "27.2",
+          "chip": "M1 Pro",
+          "macModel": "MacBook Pro (16-core GPU, 32 GB)",
+          "macxusVersion": "0.3.11 (main 34955e6) + #32 prototype",
+          "gameVersion": "1.2.0.0",
+          "runtimeVersion": "xodus-nexus-runtime-11.0-20261022-gf4adc821",
+          "graphics": {
+            "backend": "d3dmetal",
+            "version": "Game Porting Toolkit 3.0"
+          },
+          "testedAt": "2026-12-15",
+          "scope": [
+            "launch",
+            "menu",
+            "gameplay",
+            "controller-input"
+          ],
+          "checks": {
+            "launch": "passed",
+            "gameplay": "passed",
+            "video": "unknown",
+            "audio": "unknown",
+            "online": "unknown"
+          },
+          "controllers": [
+            {
+              "model": "Xbox Wireless Controller",
+              "connection": "bluetooth",
+              "result": "passed",
+              "scope": {
+                "en": "Direct gamepad controls during a longer gameplay session.",
+                "it": "Controlli diretti del gamepad durante una sessione di gioco più lunga."
+              },
+              "notes": {
+                "en": "Basic controls only; rumble and advanced features were not checked. No DualSense compatibility mode needed.",
+                "it": "Solo controlli di base; vibrazione e funzioni avanzate non verificate. Nessuna modalità di compatibilità DualSense necessaria."
+              }
+            }
+          ],
+          "requirements": [
+            {
+              "en": "Tested with the no-CrossOver prototype from #32 (not in a release yet): CrossOver was not installed; Highball took D3DMetal from Apple's Game Porting Toolkit 3.0.",
+              "it": "Provato con il prototipo senza CrossOver di #32 (non ancora in una release): CrossOver non era installato; Highball usava D3DMetal dal Game Porting Toolkit 3.0 di Apple."
+            },
+            {
+              "en": "Settings: borderless window at 1728×1080; textures High, effects, shadows, post-processing and anti-aliasing Medium, motion blur off, VSync on; FrameRateLimit=60.000000 in GameUserSettings.ini. Uncapped it ran at about 76 FPS with uneven pacing; Ultra stuttered. Exclusive fullscreen dropped the internal resolution to 738p.",
+              "it": "Impostazioni: finestra senza bordi a 1728×1080; texture Alta, effetti, ombre, post-elaborazione e antialiasing Media, motion blur disattivato, VSync attivo; FrameRateLimit=60.000000 in GameUserSettings.ini. Senza limite girava a circa 76 FPS con ritmo irregolare; Ultra scattava. Lo schermo intero esclusivo riduceva la risoluzione interna a 738p."
+            },
+            {
+              "en": "Saves are local files (Saved/SaveGames in the prefix). No Xbox cloud save sync was observed: a +gdkc trace showed no XGameSave or cloud-save calls, so a save made on a Windows PC did not appear.",
+              "it": "I salvataggi sono file locali (Saved/SaveGames nel prefisso). Nessuna sincronizzazione dei salvataggi cloud Xbox osservata: una traccia +gdkc non ha mostrato chiamate XGameSave o di salvataggio cloud, quindi un salvataggio fatto su un PC Windows non è comparso."
+            }
+          ],
+          "summary": {
+            "en": "Steady 60 FPS with the 60 FPS cap and VSync on, about 11 ms of GPU time per frame, with flat frame pacing apart from rare blips. Played a longer session with an Xbox controller over Bluetooth. Direct3D 11 (Unreal Engine 4).",
+            "it": "60 FPS stabili con limite a 60 FPS e VSync attivo, circa 11 ms di GPU per frame, ritmo dei frame regolare salvo rari picchi. Giocata una sessione più lunga con un controller Xbox via Bluetooth. Direct3D 11 (Unreal Engine 4)."
+          },
+          "sources": [
+            {
+              "kind": "community",
+              "url": "https://github.com/fladnaG86/MACxus/issues/32"
+            }
+          ]
+        },
+        {
+          "id": "darksiders-genesis-highball-gptk-dxmt-m1pro",
+          "result": "works",
+          "layer": "highball",
+          "layerVersion": "engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer",
+          "architecture": "x86_64-rosetta",
+          "macOS": "27.2",
+          "chip": "M1 Pro",
+          "macModel": "MacBook Pro (16-core GPU, 32 GB)",
+          "macxusVersion": "0.3.11 (main 34955e6) + #32 prototype",
+          "gameVersion": "1.2.0.0",
+          "runtimeVersion": "xodus-nexus-runtime-11.0-20261022-gf4adc821",
+          "graphics": {
+            "backend": "dxmt",
+            "version": "v0.81 (Sikarugir Template 1.0.31)"
+          },
+          "testedAt": "2026-12-15",
+          "scope": [
+            "launch",
+            "gameplay"
+          ],
+          "checks": {
+            "launch": "passed",
+            "gameplay": "passed",
+            "video": "unknown",
+            "audio": "unknown",
+            "online": "unknown"
+          },
+          "controllers": [],
+          "requirements": [
+            {
+              "en": "Tested with the no-CrossOver prototype from #32 (not in a release yet): CrossOver was not installed; Highball took D3DMetal from Apple's Game Porting Toolkit 3.0.",
+              "it": "Provato con il prototipo senza CrossOver di #32 (non ancora in una release): CrossOver non era installato; Highball usava D3DMetal dal Game Porting Toolkit 3.0 di Apple."
+            },
+            {
+              "en": "Settings: borderless window at 1728×1080; textures High, effects, shadows, post-processing and anti-aliasing Medium, motion blur off, VSync on; FrameRateLimit=60.000000 in GameUserSettings.ini. Uncapped it ran at about 76 FPS with uneven pacing; Ultra stuttered. Exclusive fullscreen dropped the internal resolution to 738p.",
+              "it": "Impostazioni: finestra senza bordi a 1728×1080; texture Alta, effetti, ombre, post-elaborazione e antialiasing Media, motion blur disattivato, VSync attivo; FrameRateLimit=60.000000 in GameUserSettings.ini. Senza limite girava a circa 76 FPS con ritmo irregolare; Ultra scattava. Lo schermo intero esclusivo riduceva la risoluzione interna a 738p."
+            },
+            {
+              "en": "Launch option: CX_GRAPHICS_BACKEND=dxmt %command%",
+              "it": "Opzione di avvio: CX_GRAPHICS_BACKEND=dxmt %command%"
+            }
+          ],
+          "summary": {
+            "en": "Steady 60 FPS with the same cap and settings, about 10.6 ms of GPU time per frame and less video memory than D3DMetal; one short burst of pacing blips. DXMT logs 'Failed to get metal layer via MACDRV_ESCAPE_GET_SURFACE' once, then falls back and renders normally.",
+            "it": "60 FPS stabili con lo stesso limite e le stesse impostazioni, circa 10,6 ms di GPU per frame e meno memoria video di D3DMetal; un breve gruppo di picchi nel ritmo dei frame. DXMT registra una volta 'Failed to get metal layer via MACDRV_ESCAPE_GET_SURFACE', poi ripiega e mostra il gioco normalmente."
+          },
+          "sources": [
+            {
+              "kind": "community",
+              "url": "https://github.com/fladnaG86/MACxus/issues/32"
+            }
+          ]
+        },
+        {
+          "id": "darksiders-genesis-highball-gptk-dxvk-m1pro",
+          "result": "fails",
+          "layer": "highball",
+          "layerVersion": "engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer",
+          "architecture": "x86_64-rosetta",
+          "macOS": "27.2",
+          "chip": "M1 Pro",
+          "macModel": "MacBook Pro (16-core GPU, 32 GB)",
+          "macxusVersion": "0.3.11 (main 34955e6) + #32 prototype",
+          "gameVersion": "1.2.0.0",
+          "runtimeVersion": "xodus-nexus-runtime-11.0-20261022-gf4adc821",
+          "graphics": {
+            "backend": "dxvk",
+            "version": "1.10.3 async (Sikarugir) with MoltenVK 1.4.1"
+          },
+          "testedAt": "2026-12-15",
+          "scope": [
+            "launch",
+            "gameplay"
+          ],
+          "checks": {
+            "launch": "passed",
+            "gameplay": "failed",
+            "video": "unknown",
+            "audio": "unknown",
+            "online": "unknown"
+          },
+          "controllers": [],
+          "requirements": [
+            {
+              "en": "Tested with the no-CrossOver prototype from #32 (not in a release yet): CrossOver was not installed; Highball took D3DMetal from Apple's Game Porting Toolkit 3.0.",
+              "it": "Provato con il prototipo senza CrossOver di #32 (non ancora in una release): CrossOver non era installato; Highball usava D3DMetal dal Game Porting Toolkit 3.0 di Apple."
+            },
+            {
+              "en": "Settings: borderless window at 1728×1080; textures High, effects, shadows, post-processing and anti-aliasing Medium, motion blur off, VSync on; FrameRateLimit=60.000000 in GameUserSettings.ini. Uncapped it ran at about 76 FPS with uneven pacing; Ultra stuttered. Exclusive fullscreen dropped the internal resolution to 738p.",
+              "it": "Impostazioni: finestra senza bordi a 1728×1080; texture Alta, effetti, ombre, post-elaborazione e antialiasing Media, motion blur disattivato, VSync attivo; FrameRateLimit=60.000000 in GameUserSettings.ini. Senza limite girava a circa 76 FPS con ritmo irregolare; Ultra scattava. Lo schermo intero esclusivo riduceva la risoluzione interna a 738p."
+            },
+            {
+              "en": "Launch option: CX_GRAPHICS_BACKEND=dxvk %command%",
+              "it": "Opzione di avvio: CX_GRAPHICS_BACKEND=dxvk %command%"
+            }
+          ],
+          "summary": {
+            "en": "Launches and creates a Direct3D 11 device on the M1 Pro through MoltenVK, but gameplay is not playable: 15–24 FPS with 41–66 ms frames, and the level is mostly not drawn (only the HUD and character effects appear). No DXVK or MoltenVK errors were logged. Likely cause: the async build skips objects whose shaders are not compiled yet while it builds a new state cache. Not retried; use D3DMetal or DXMT.",
+            "it": "Si avvia e crea un dispositivo Direct3D 11 sull'M1 Pro tramite MoltenVK, ma non è giocabile: 15–24 FPS con frame da 41–66 ms, e il livello quasi non viene disegnato (compaiono solo l'HUD e gli effetti del personaggio). Nessun errore DXVK o MoltenVK nel log. Causa probabile: la versione async salta gli oggetti i cui shader non sono ancora compilati mentre costruisce una nuova cache di stato. Non ritentato; usare D3DMetal o DXMT."
+          },
+          "sources": [
+            {
+              "kind": "community",
+              "url": "https://github.com/fladnaG86/MACxus/issues/32"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
