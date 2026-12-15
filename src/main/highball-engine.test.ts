@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
-import { mkdtemp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtemp, mkdir, readFile, readdir, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { MAC_PREFIX_SETTINGS, MAC_RUNTIME_DLLS } from './crossover.js';
 import {
   HIGHBALL_ENGINE_ASSET, HIGHBALL_ENGINE_RELEASE, HIGHBALL_ENGINE_SHA256_ASSET, HIGHBALL_ENGINE_SIZE, HIGHBALL_ENGINE_TAG,
-  HIGHBALL_FRAMEWORKS, DOWNLOAD_ATTEMPTS, highballEngineInstalled, installBundledD3D12Shim, installHighballEngineOverrides, highballWrapperScript, installHighballEngine, patchPeExportName, prepareD3D12Shim, prepareHighballRunner, type HighballRelease,
+  HIGHBALL_FRAMEWORKS, DOWNLOAD_ATTEMPTS, ensureMoltenVkLink, highballEngineInstalled, highballRenderersMissing, installedRenderers, rendererSelection, installBundledD3D12Shim, installHighballEngineOverrides, highballWrapperScript, installHighballEngine, patchPeExportName, prepareD3D12Shim, prepareHighballRunner, type HighballRelease,
 } from './highball-engine.js';
 
 const temporary: string[] = [];
@@ -43,12 +43,18 @@ const FRAMEWORKS_ASSET = HIGHBALL_FRAMEWORKS.url.slice(HIGHBALL_FRAMEWORKS.url.l
 const GSTREAMER_LIB = 'frameworks/GStreamer.framework/Versions/1.0/lib/libgstreamer-1.0.0.dylib';
 
 /** A tiny .tar.xz shaped like the runtime template: <subpath>/GStreamer.framework/... plus a dylib. */
-async function fakeFrameworks(base: string, complete = true): Promise<Buffer> {
+async function fakeFrameworks(base: string, complete = true, renderers: readonly string[] = HIGHBALL_FRAMEWORKS.renderers!.names): Promise<Buffer> {
   const tree = path.join(base, 'fw-tree');
   const frameworks = path.join(tree, HIGHBALL_FRAMEWORKS.subpath);
   await mkdir(path.join(frameworks, 'GStreamer.framework/Versions/1.0/lib'), { recursive: true });
   await writeFile(path.join(frameworks, 'libglib-2.0.0.dylib'), 'glib');
   if (complete) await writeFile(path.join(frameworks, 'GStreamer.framework/Versions/1.0/lib/libgstreamer-1.0.0.dylib'), 'gst');
+  // Renderers sit beside Frameworks in the template, under SharedSupport/renderer/<name>/wine.
+  for (const name of renderers) {
+    const pe = path.join(tree, HIGHBALL_FRAMEWORKS.renderers!.subpath, name, 'wine', 'x86_64-windows');
+    await mkdir(pe, { recursive: true });
+    await writeFile(path.join(pe, 'd3d11.dll'), `${name}-d3d11`);
+  }
   const file = path.join(base, 'frameworks.tar.xz');
   // The pinned framework archive names its app directory directly. GNU tar
   // distinguishes that from a leading './' when extracting a named subtree.
@@ -86,6 +92,7 @@ describe('pinned Highball release', () => {
       size: 103_184_164,
       sha256: '39f8d3ee1bfbb6f106cddef7a6106159b49d4ac5427e7f138f1284e7091a81f5',
       subpath: 'Template-1.0.31.app/Contents/Frameworks',
+      renderers: { subpath: 'Template-1.0.31.app/Contents/SharedSupport/renderer', names: ['dxmt', 'dxvk', 'd9vk'] },
     });
   });
 });
@@ -631,6 +638,50 @@ describe('highballWrapperScript shim wiring', () => {
   });
 });
 
+describe('Highball renderers from the template', () => {
+  const engineFiles = (tarball: Buffer) => ({ [HIGHBALL_ENGINE_ASSET]: tarball, [HIGHBALL_ENGINE_SHA256_ASSET]: `${sha(tarball)}  x\n` });
+
+  it('installs each renderer under <engine>/renderers/<name>', async () => {
+    const base = await tmp();
+    const data = path.join(base, 'data');
+    const tarball = await fakeTarball(base);
+    const frameworks = await fakeFrameworks(base);
+    const root = await installHighballEngine(data, fetcherFor({ ...engineFiles(tarball), [FRAMEWORKS_ASSET]: frameworks }), undefined, withFrameworks(release(tarball), frameworks));
+    for (const name of ['dxmt', 'dxvk', 'd9vk']) {
+      expect(await readFile(path.join(root, 'renderers', name, 'wine/x86_64-windows/d3d11.dll'), 'utf8')).toBe(`${name}-d3d11`);
+    }
+    expect(installedRenderers(root)).toEqual(['dxmt', 'dxvk', 'd9vk']);
+  });
+
+  it('keeps an install from before renderers launchable, and adds them on the next install', async () => {
+    const base = await tmp();
+    const data = path.join(base, 'data');
+    const tarball = await fakeTarball(base);
+    const frameworks = await fakeFrameworks(base);
+    const rel = withFrameworks(release(tarball), frameworks);
+    const root = await installHighballEngine(data, fetcherFor({ ...engineFiles(tarball), [FRAMEWORKS_ASSET]: frameworks }), undefined, rel);
+    await rm(path.join(root, 'renderers'), { recursive: true, force: true });
+    expect(highballEngineInstalled(data, rel)).toBe(root);
+    const seen: string[] = [];
+    await installHighballEngine(data, fetcherFor({ [FRAMEWORKS_ASSET]: frameworks }, seen), undefined, rel);
+    expect(seen).toEqual([HIGHBALL_FRAMEWORKS.url]);
+    expect(installedRenderers(root)).toEqual(['dxmt', 'dxvk', 'd9vk']);
+    // Complete now: a further install downloads nothing.
+    const again: string[] = [];
+    await installHighballEngine(data, fetcherFor({}, again), undefined, rel);
+    expect(again).toEqual([]);
+  });
+
+  it('rejects a template that lacks one of the pinned renderers', async () => {
+    const base = await tmp();
+    const data = path.join(base, 'data');
+    const tarball = await fakeTarball(base);
+    const frameworks = await fakeFrameworks(base, true, ['dxmt', 'd9vk']);
+    await expect(installHighballEngine(data, fetcherFor({ ...engineFiles(tarball), [FRAMEWORKS_ASSET]: frameworks }), undefined, withFrameworks(release(tarball), frameworks)))
+      .rejects.toThrow(/incomplet/);
+  });
+});
+
 describe('Highball download retries', () => {
   const engineFiles = (tarball: Buffer) => ({ [HIGHBALL_ENGINE_ASSET]: tarball, [HIGHBALL_ENGINE_SHA256_ASSET]: `${sha(tarball)}  x\n` });
 
@@ -670,5 +721,99 @@ describe('Highball download retries', () => {
     const wrong: string[] = [];
     await expect(installHighballEngine(data, fetcherFor({ [FRAMEWORKS_ASSET]: frameworks }, wrong), undefined, withFrameworks(release(tarball), frameworks, { sha256: 'c'.repeat(64) }))).rejects.toThrow(/SHA-256/);
     expect(wrong).toHaveLength(1);
+  });
+});
+
+describe('rendererSelection (per-launch CX_GRAPHICS_BACKEND)', () => {
+  /** Runs the generated case block in /bin/sh and reports the resulting search path. */
+  function select(renderers: Parameters<typeof rendererSelection>[1], backend?: string): { prepend: string; stderr: string } {
+    const script = ['export WINEDLLPATH_PREPEND=/gptk/wine', ...rendererSelection('/E', renderers), 'printf %s "${WINEDLLPATH_PREPEND-UNSET}"'].join('\n');
+    const env = { PATH: process.env.PATH ?? '/usr/bin:/bin', ...(backend === undefined ? {} : { CX_GRAPHICS_BACKEND: backend }) };
+    const result = spawnSync('/bin/sh', ['-c', script], { env, encoding: 'utf8' });
+    return { prepend: result.stdout, stderr: result.stderr };
+  }
+  const all = ['dxmt', 'dxvk', 'd9vk'] as const;
+
+  it('keeps D3DMetal by default and for d3dmetal', () => {
+    expect(select(all).prepend).toBe('/gptk/wine');
+    expect(select(all, 'd3dmetal').prepend).toBe('/gptk/wine');
+  });
+
+  it('puts DXMT, or D9VK before DXVK, in front of the engine builtins', () => {
+    expect(select(all, 'dxmt').prepend).toBe('/E/renderers/dxmt/wine');
+    expect(select(all, 'dxvk').prepend).toBe('/E/renderers/d9vk/wine:/E/renderers/dxvk/wine');
+    expect(select(['dxvk'], 'dxvk').prepend).toBe('/E/renderers/dxvk/wine');
+  });
+
+  it('puts the MoltenVK link folder first on the dyld fallback path for DXVK only', () => {
+    const dyld = (backend: string) => spawnSync('/bin/sh', ['-c',
+      ['export DYLD_FALLBACK_LIBRARY_PATH=/fw:/usr/lib', ...rendererSelection("/E it's", all), 'printf %s "$DYLD_FALLBACK_LIBRARY_PATH"'].join('\n')],
+      { env: { PATH: process.env.PATH ?? '/usr/bin:/bin', CX_GRAPHICS_BACKEND: backend }, encoding: 'utf8' }).stdout;
+    expect(dyld('dxvk')).toBe("/E it's/renderers/vulkan:/fw:/usr/lib");
+    expect(dyld('dxmt')).toBe('/fw:/usr/lib');
+    expect(dyld('d3dmetal')).toBe('/fw:/usr/lib');
+  });
+
+  it('uses Wine built-in rendering for wined3d', () => {
+    expect(select(all, 'wined3d').prepend).toBe('UNSET');
+  });
+
+  it('falls back to D3DMetal, with a message, for unknown or uninstalled renderers', () => {
+    const unknown = select(all, 'vulkan; rm -rf /');
+    expect(unknown.prepend).toBe('/gptk/wine');
+    expect(unknown.stderr).toContain('is not available with Highball: using D3DMetal');
+    expect(select(['dxvk'], 'dxmt').prepend).toBe('/gptk/wine');
+  });
+
+  it('adds nothing to the wrapper when no renderer is installed', () => {
+    expect(rendererSelection('/E', [])).toEqual([]);
+    const quiet = select([], 'dxmt');
+    expect(quiet).toEqual({ prepend: '/gptk/wine', stderr: '' });
+  });
+
+  it('turns the D3D12 shim off when another renderer is chosen', () => {
+    const script = highballWrapperScript('/E', '/gptk', '/lib64', '/prefix', {}, { dir: '/shim', realDll: '/shim/real.dll' } as never, ['dxmt']);
+    expect(script).toContain('if [ "${HB_D3D12_TSSHIM:-0}" != 0 ] && [ "${CX_GRAPHICS_BACKEND:-d3dmetal}" = d3dmetal ]; then');
+    expect(script.indexOf('case "${CX_GRAPHICS_BACKEND:-d3dmetal}" in')).toBeLessThan(script.indexOf('HB_D3D12_TSSHIM'));
+  });
+});
+
+describe('highballRenderersMissing', () => {
+  it('is true only for an installed engine without its renderers', async () => {
+    const base = await tmp();
+    const data = path.join(base, 'data');
+    const tarball = await fakeTarball(base);
+    const frameworks = await fakeFrameworks(base);
+    const rel = withFrameworks(release(tarball), frameworks);
+    expect(highballRenderersMissing(data, rel)).toBe(false);
+    const root = await installHighballEngine(data, fetcherFor({ [HIGHBALL_ENGINE_ASSET]: tarball, [HIGHBALL_ENGINE_SHA256_ASSET]: `${sha(tarball)}  x\n`, [FRAMEWORKS_ASSET]: frameworks }), undefined, rel);
+    expect(highballRenderersMissing(data, rel)).toBe(false);
+    await rm(path.join(root, 'renderers', 'dxvk'), { recursive: true, force: true });
+    expect(highballRenderersMissing(data, rel)).toBe(true);
+  });
+});
+
+describe('ensureMoltenVkLink', () => {
+  it('links renderers/vulkan/libMoltenVK.dylib to the real MoltenVK, idempotently', async () => {
+    const root = await tmp();
+    expect(await ensureMoltenVkLink(root)).toBe(false);
+    await mkdir(path.join(root, 'frameworks'), { recursive: true });
+    await writeFile(path.join(root, 'frameworks', 'libMVK.dylib'), 'moltenvk');
+    await writeFile(path.join(root, 'frameworks', 'libMoltenVK.dylib'), 'khronos-loader');
+    expect(await ensureMoltenVkLink(root)).toBe(true);
+    const link = path.join(root, 'renderers', 'vulkan', 'libMoltenVK.dylib');
+    expect(await readFile(link, 'utf8')).toBe('moltenvk');
+    expect(await ensureMoltenVkLink(root)).toBe(true);
+    expect(await readFile(link, 'utf8')).toBe('moltenvk');
+  });
+
+  it('replaces a stale link', async () => {
+    const root = await tmp();
+    await mkdir(path.join(root, 'frameworks'), { recursive: true });
+    await writeFile(path.join(root, 'frameworks', 'libMVK.dylib'), 'moltenvk');
+    await mkdir(path.join(root, 'renderers', 'vulkan'), { recursive: true });
+    await symlink('/nowhere/libMoltenVK.dylib', path.join(root, 'renderers', 'vulkan', 'libMoltenVK.dylib'));
+    await ensureMoltenVkLink(root);
+    expect(await readFile(path.join(root, 'renderers', 'vulkan', 'libMoltenVK.dylib'), 'utf8')).toBe('moltenvk');
   });
 });

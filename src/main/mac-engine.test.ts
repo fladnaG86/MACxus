@@ -6,6 +6,7 @@ import type { CrossOverInstall } from './crossover.js';
 import { CROSSOVER_MISSING } from './mac-launch.js';
 import { appleGptkRoot, D3DMETAL_MISSING, HIGHBALL_MISSING, prepareMacRunner, type MacRunnerDeps } from './mac-engine.js';
 import type { ProtonRunner } from './proton.js';
+import { GPTK_SUPPORT_MISSING } from './gptk-support.js';
 
 const temporary: string[] = [];
 async function tmp(): Promise<string> {
@@ -144,13 +145,59 @@ describe('prepareMacRunner', () => {
     expect(HIGHBALL_MISSING).toMatch(/Impostazioni/);
   });
 
-  it('fails with the D3DMetal error when Highball is chosen without CrossOver', async () => {
+  it('fails with the D3DMetal error when Highball is chosen without CrossOver or the toolkit', async () => {
     await expect(prepareMacRunner({ setting: 'highball', storeId: undefined, dataRoot: '/d', runtimeDllDir: '/dll', log: () => {} }, deps(undefined, '/hb', [])))
-      .rejects.toThrow(D3DMETAL_MISSING);
+      .rejects.toThrow(GPTK_SUPPORT_MISSING);
   });
 
   it('fails with the CrossOver error when CrossOver is chosen but missing', async () => {
     await expect(prepareMacRunner({ setting: 'crossover', storeId: undefined, dataRoot: '/d', runtimeDllDir: '/dll', log: () => {} }, deps(undefined, '/hb', [])))
       .rejects.toThrow(CROSSOVER_MISSING);
+  });
+});
+
+describe('prepareMacRunner without CrossOver (Game Porting Toolkit)', () => {
+  const support = { appleGptkRoot: '/data/gptk-support/apple_gptk', lib64: '/gptk/lib', source: '/gptk/lib' };
+
+  it('runs Highball with D3DMetal and GnuTLS from the toolkit', async () => {
+    const calls: string[] = [], lines: string[] = [];
+    const options = deps(undefined, '/data/highball', calls);
+    options.findGptkSupport = async () => support;
+    const mac = await prepareMacRunner({ setting: 'highball', storeId: undefined, dataRoot: '/data', runtimeDllDir: '/rt', log: line => lines.push(line) }, options);
+    expect(mac.engine).toBe('highball');
+    expect(calls[0]).toContain('highball /data/highball /data/gptk-support/apple_gptk /gptk/lib ');
+    expect(lines.some(line => line.includes('lo cambia) da /data/gptk-support/apple_gptk'))).toBe(true);
+  });
+
+  it('falls back from the default CrossOver setting to Highball when CrossOver is missing', async () => {
+    const calls: string[] = [], lines: string[] = [];
+    const options = deps(undefined, '/data/highball', calls);
+    options.findGptkSupport = async () => support;
+    const mac = await prepareMacRunner({ setting: undefined, storeId: undefined, dataRoot: '/data', runtimeDllDir: '/rt', log: line => lines.push(line) }, options);
+    expect(mac.engine).toBe('highball');
+    expect(lines).toContain('CrossOver non trovato: uso il motore Highball con il Game Porting Toolkit.');
+  });
+
+  it('keeps CrossOver’s D3DMetal when CrossOver is installed and never asks for the toolkit', async () => {
+    const calls: string[] = [];
+    const cx = await crossOverWithGptk(await tmp());
+    const options = deps(cx, '/data/highball', calls);
+    let asked = false;
+    options.findGptkSupport = async () => { asked = true; return support; };
+    await prepareMacRunner({ setting: 'highball', storeId: undefined, dataRoot: '/data', runtimeDllDir: '/rt', log: () => undefined }, options);
+    expect(asked).toBe(false);
+    expect(calls[0]).toContain(`${path.join(cx.root, 'lib64/apple_gptk')} ${path.join(cx.root, 'lib64')} `);
+  });
+
+  it('fails with a clear message when neither CrossOver nor the toolkit is present', async () => {
+    const options = deps(undefined, '/data/highball', []);
+    options.findGptkSupport = async () => undefined;
+    await expect(prepareMacRunner({ setting: 'highball', storeId: undefined, dataRoot: '/data', runtimeDllDir: '/rt', log: () => undefined }, options)).rejects.toThrow(GPTK_SUPPORT_MISSING);
+  });
+
+  it('does not fall back to Highball when Highball is not installed', async () => {
+    const options = deps(undefined, undefined, []);
+    options.findGptkSupport = async () => support;
+    await expect(prepareMacRunner({ setting: undefined, storeId: undefined, dataRoot: '/data', runtimeDllDir: '/rt', log: () => undefined }, options)).rejects.toThrow(CROSSOVER_MISSING);
   });
 });
