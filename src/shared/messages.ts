@@ -670,7 +670,11 @@ export const italianMessages = {
   "Credentials are stored.": "Le credenziali sono memorizzate.",
   "The backend is included with MACxus. Git, Rust and protoc are not needed to sign in or play.": "Il backend è incluso in MACxus. Git, Rust e protoc non servono per accedere o giocare.",
   "Included with MACxus": "Incluso in MACxus",
-  "Building from source is only needed for backend development. The included backend is ready to use.": "La compilazione dal sorgente serve solo per sviluppare il backend. Il backend incluso è pronto all’uso."
+  "Building from source is only needed for backend development. The included backend is ready to use.": "La compilazione dal sorgente serve solo per sviluppare il backend. Il backend incluso è pronto all’uso.",
+  "Retina resolution": "Risoluzione Retina",
+  "Shows the game the display's full pixel size, for resolutions above the scaled desktop. Off, borderless and fullscreen use the scaled size and macOS upscales it, which is lighter.": "Mostra al gioco la risoluzione reale del display, per risoluzioni oltre il desktop scalato. Se disattivata, finestra senza bordi e schermo intero usano la dimensione scalata e macOS la ingrandisce, con un carico minore.",
+  "Retina resolution on: the game sees the display at its full pixel size.": "Risoluzione Retina attiva: il gioco vede il display alla risoluzione reale.",
+  "Retina resolution off: the game sees the display at its scaled size; macOS upscales it.": "Risoluzione Retina disattivata: il gioco vede il display alla dimensione scalata; macOS la ingrandisce."
 } as const;
 
 export type MessageKey = keyof typeof italianMessages;

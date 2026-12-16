@@ -1,6 +1,6 @@
 import type { GameLaunchTools } from './types.js';
 
-export const defaultLaunchTools: GameLaunchTools = { dualSenseCompatibility: false, offlineWithoutAntiCheat: false, metalHud: false, dlss: false, mangoHud: false, gamescope: false, gamescopeArgs: '', launchOptions: '' };
+export const defaultLaunchTools: GameLaunchTools = { dualSenseCompatibility: false, offlineWithoutAntiCheat: false, metalHud: false, retina: false, dlss: false, mangoHud: false, gamescope: false, gamescopeArgs: '', launchOptions: '' };
 
 /** Command words only, never a shell program. Quotes group literal arguments. */
 export function commandWords(input: string): string[] {
@@ -50,8 +50,9 @@ export function normalizeLaunchTools(value: unknown): GameLaunchTools {
   if (tools.offlineWithoutAntiCheat !== undefined && typeof tools.offlineWithoutAntiCheat !== 'boolean') throw Error('Invalid offline anti-cheat setting.');
   if (tools.metalHud !== undefined && typeof tools.metalHud !== 'boolean') throw Error('Invalid Metal HUD setting.');
   if (tools.dlss !== undefined && typeof tools.dlss !== 'boolean') throw Error('Invalid DLSS setting.');
+  if (tools.retina !== undefined && typeof tools.retina !== 'boolean') throw Error('Invalid Retina resolution setting.');
   const executable = normalizeExecutableOverride(tools.executable);
-  const result: GameLaunchTools = { dualSenseCompatibility: tools.dualSenseCompatibility ?? false, offlineWithoutAntiCheat: tools.offlineWithoutAntiCheat ?? false, metalHud: tools.metalHud ?? false, dlss: tools.dlss ?? false, mangoHud: tools.mangoHud, gamescope: tools.gamescope, gamescopeArgs: tools.gamescopeArgs.trim(), launchOptions: tools.launchOptions.trim() };
+  const result: GameLaunchTools = { dualSenseCompatibility: tools.dualSenseCompatibility ?? false, offlineWithoutAntiCheat: tools.offlineWithoutAntiCheat ?? false, metalHud: tools.metalHud ?? false, retina: tools.retina ?? false, dlss: tools.dlss ?? false, mangoHud: tools.mangoHud, gamescope: tools.gamescope, gamescopeArgs: tools.gamescopeArgs.trim(), launchOptions: tools.launchOptions.trim() };
   if (executable) result.executable = executable;
   const args = commandWords(result.gamescopeArgs);
   if (args.includes('--') || args.some(arg => arg.includes('%command%'))) throw Error('Gamescope options must not include -- or %command%; Nexus adds the game command.');

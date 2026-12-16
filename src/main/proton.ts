@@ -110,6 +110,40 @@ export async function syncPrefixUserLocale(
   }
 }
 
+/** The prefix-wide Wine Mac Driver RetinaMode value; Wine treats a missing value as off. */
+export async function prefixRetinaMode(prefix: string): Promise<boolean> {
+  try {
+    const userReg = await fs.readFile(path.join(prefix, 'user.reg'), 'latin1');
+    const start = userReg.indexOf('[Software\\\\Wine\\\\Mac Driver]');
+    if (start < 0) return false;
+    const next = userReg.indexOf('\n[', start + 1);
+    const section = userReg.slice(start, next < 0 ? undefined : next);
+    return /^"RetinaMode"="[yYtT1]/m.test(section);
+  } catch { return false; }
+}
+
+/**
+ * Wine reads RetinaMode for the whole prefix, never per application
+ * (winemac.drv keeps DPI and display sizes equal for every process), so the
+ * per-game choice is written before each launch. Only one game runs at a time,
+ * and the runner waits for the prefix's Wine processes to exit after reg.
+ */
+export async function syncPrefixRetinaMode(
+  wineCommand: string,
+  prefix: string,
+  enabled: boolean,
+  env: NodeJS.ProcessEnv,
+  onLine: (line: string) => void,
+): Promise<void> {
+  if (await prefixRetinaMode(prefix) === enabled) return;
+  onLine(enabled
+    ? 'Retina resolution on: the game sees the display at its full pixel size.'
+    : 'Retina resolution off: the game sees the display at its scaled size; macOS upscales it.');
+  const result = await run(wineCommand, ['reg', 'add', 'HKCU\\Software\\Wine\\Mac Driver', '/v', 'RetinaMode', '/t', 'REG_SZ', '/d', enabled ? 'y' : 'n', '/f'],
+    { env, maxOutput: 100_000 });
+  if (result.code !== 0) onLine(`The Retina resolution setting could not be applied (reg exited with code ${result.code}); the previous setting stays.`);
+}
+
 function unrealCultureGameIniContent(existing: string, locale: string): string | null {
   const lines = existing.split(/\r?\n/);
   let inInternationalization = false;
