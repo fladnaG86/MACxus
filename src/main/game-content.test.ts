@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { GameContent, contentManifest, contentOffers } from './game-content.js';
+import { GameContent, catalogAddOns, contentManifest, contentOffers } from './game-content.js';
 import { parsePackageXml } from './package-xml.js';
 import type { Game } from '../shared/types.js';
 
@@ -89,10 +89,32 @@ it('rejects failed, oversized and unrelated catalog responses without granting i
     await expect(manager.plan(f.game, access)).rejects.toThrow();
   }
 });
-it('does no account or network work when no related content is declared', async () => {
+it('lists nothing when the config declares no add-ons and the catalog links none to the game', async () => {
   const f = await fixture(); await fs.writeFile(path.join(f.base, 'MicrosoftGame.Config'), config());
-  const reader = vi.fn(access); expect((await f.manager.plan(f.game, reader)).plan.items).toHaveLength(0);
-  expect(reader).not.toHaveBeenCalled(); expect(f.fetcher).not.toHaveBeenCalled();
+  expect((await f.manager.plan(f.game, access)).plan.items).toHaveLength(0);
+  const asked = (f.fetcher as unknown as { mock: { calls: [URL][] } }).mock.calls.flatMap(([url]) => new URL(String(url)).searchParams.get('bigIds')!.split(','));
+  expect(asked.sort()).toEqual([OWN, GP]); // only owned products are looked up
+  expect(await f.manager.relatedIds(f.game)).toEqual([]);
+});
+const child = (id: string, parent = BASE) => ({ ...product(id), MarketProperties: [{ RelatedProducts: [{ RelatedProductId: parent, RelationshipType: 'addOnParent' }] }] });
+it('discovers owned add-ons the config omits through the catalog addOnParent link and remembers them', async () => {
+  const f = await fixture(); await fs.writeFile(path.join(f.base, 'MicrosoftGame.Config'), config());
+  const products = [catalog().Products[0], child(OWN), child(GP, '9EEEEEEEEEEE'), child(PAID)];
+  const fetcher = vi.fn(async (url: URL | RequestInfo) => {
+    const ids = new URL(String(url)).searchParams.get('bigIds')!.split(',');
+    return new Response(JSON.stringify({ Products: products.filter(p => ids.includes(p.ProductId)) }));
+  }) as unknown as typeof fetch;
+  const manager = new GameContent(f.data, fetcher);
+  const items = (await manager.plan(f.game, access)).plan.items;
+  expect(items.map(item => [item.productId, item.status])).toEqual([[OWN, 'available']]); // GP has another parent, PAID is not owned
+  expect(await manager.relatedIds(f.game)).toEqual([OWN]);
+  expect(await new GameContent(f.data, fetcher).relatedIds(f.game)).toEqual([OWN]); // persisted, not only cached
+});
+it('offers only owned Durable add-ons of the parent with a PC package before installation', () => {
+  const noPc = { ...child('9FFFFFFFFFFF'), DisplaySkuAvailabilities: [sku([{ ...pkg(), PackageFormat: 'AppxBundle' }])] };
+  const items = catalogAddOns([BASE], new Set([OWN, GP, '9FFFFFFFFFFF', '9GGGGGGGGGGG']),
+    [child(OWN), child(GP, '9EEEEEEEEEEE'), child(PAID), noPc, { ...child('9GGGGGGGGGGG'), ProductType: 'Game' }]);
+  expect(items).toEqual([{ productId: OWN, title: 'Sample ' + OWN, downloadBytes: 1024 }]);
 });
 it('keeps partial content out of runtime roots, then registers only completed matching packages', async () => {
   const f = await installFixture();

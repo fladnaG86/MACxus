@@ -668,7 +668,11 @@ export const italianMessages = {
   "Credentials are stored.": "Le credenziali sono memorizzate.",
   "The backend is included with MACxus. Git, Rust and protoc are not needed to sign in or play.": "Il backend è incluso in MACxus. Git, Rust e protoc non servono per accedere o giocare.",
   "Included with MACxus": "Incluso in MACxus",
-  "Building from source is only needed for backend development. The included backend is ready to use.": "La compilazione dal sorgente serve solo per sviluppare il backend. Il backend incluso è pronto all’uso."
+  "Building from source is only needed for backend development. The included backend is ready to use.": "La compilazione dal sorgente serve solo per sviluppare il backend. Il backend incluso è pronto all’uso.",
+  "Add-ons": "Contenuti aggiuntivi",
+  "Owned add-ons are queued after the game finishes installing. You can also install them later from Manage content.": "I contenuti aggiuntivi posseduti vengono messi in coda al termine dell'installazione del gioco. Puoi installarli anche pi\u00f9 tardi da Gestisci contenuti.",
+  "Select all": "Seleziona tutto",
+  "Select none": "Deseleziona tutto",
 } as const;
 
 export type MessageKey = keyof typeof italianMessages;
@@ -805,5 +809,5 @@ export const legacyMessages: Record<string, MessageKey> = {
   "Checking account status…": "Checking account status…",
   "Git, Cargo, Rust, or protoc is missing. Check the build dependencies in Settings.": "Git, Cargo, Rust, or protoc is missing. Check the build dependencies in Settings.",
   "No validated backend is installed.": "No validated backend is installed.",
-  "Credentials are stored.": "Credentials are stored."
+  "Credentials are stored.": "Credentials are stored.",
 };

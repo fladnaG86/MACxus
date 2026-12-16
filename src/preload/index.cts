@@ -48,6 +48,7 @@ const api: LauncherApi = {
   getInstallPlan: (productId: string) => ipcRenderer.invoke('install-plan', productId),
   getGameContent: id => ipcRenderer.invoke('game-content', id),
   installGameContent: (id, productId) => ipcRenderer.invoke('install-game-content', id, productId),
+  getInstallAddOns: (parents) => ipcRenderer.invoke('install-add-ons', parents),
   updateInstalledGame: (id: string) => ipcRenderer.invoke('update-installed-game', id),
   getDownloadCancelOptions: (id: string) => ipcRenderer.invoke('download-cancel-options', id),
   cancelDownload: (id: string, mode?: 'keep' | 'delete-files') => ipcRenderer.invoke('cancel-download', id, mode),

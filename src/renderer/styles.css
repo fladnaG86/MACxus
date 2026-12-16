@@ -349,6 +349,11 @@ button.primary svg, button.secondary svg { width: 17px; height: 17px; }
 .game-dialog .package-choice:has(input:checked) { border-color: #75be55; background: #283526; }
 .game-dialog .package-choice input { flex: 0 0 18px; width: 18px; height: 18px; padding: 0; margin: 2px 0 0; accent-color: #75be55; }
 .package-choice span { min-width: 0; display: grid; gap: 5px; }
+.package-addons { margin: 16px 0 0; padding: 12px 0 0; border: 0; border-top: 1px solid #515860; display: grid; gap: 10px; }
+.package-addons legend { padding: 0; font-weight: 600; }
+.package-addons .fine-print { margin: 0; }
+.package-addon-actions { display: flex; gap: 8px; }
+.package-dialog .package-choices { max-height: 40vh; overflow-y: auto; }
 .package-choice strong { font-size: 14px; }
 .package-choice small { color: var(--muted); overflow-wrap: anywhere; }
 .package-choice.unsupported { opacity: .55; cursor: default; }

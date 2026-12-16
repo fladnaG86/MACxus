@@ -584,6 +584,31 @@ async function gameContent(id: string) {
   if (authState.running || authState.stored !== true || identity !== `${authState.username}:${backend.current.binaryPath}:${currentMarket()}`) throw Error('Account changed. Check content again.');
   return result;
 }
+function installAddOnIds(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const ids = [...new Set(value.filter((id): id is string => typeof id === 'string' && /^[A-Z0-9]{12}$/.test(id)))].slice(0, 64);
+  return ids.length ? ids : undefined;
+}
+/** Owned add-ons, with a PC package, of a game about to be installed. */
+async function installAddOns(parents: unknown) {
+  if (!Array.isArray(parents) || !parents.length || parents.length > 8 || parents.some(id => typeof id !== 'string' || !/^[A-Z0-9]{12}$/.test(id))) throw Error('Invalid Store Product ID.');
+  if (!backend.current.capabilities.library || !authState.username) return [];
+  accountLibrary.select(authState.username, backend.current.binaryPath, currentMarket());
+  const { accessByProductId } = await accountLibrary.access();
+  return contentManager().installAddOns(parents as string[], Object.keys(accessByProductId), currentMarket());
+}
+/** After a game install completes, queue the add-ons chosen in its install dialog. */
+async function queueInstallAddOns(task: DownloadTask): Promise<void> {
+  const game = store.games.find(entry => path.resolve(entry.path) === path.resolve(task.destination));
+  if (!game || !task.addOns?.length) return;
+  for (const productId of task.addOns) {
+    try { await installGameContent(game.id, productId); task.log.push(`Queued add-on ${productId}.`); }
+    catch (error) { task.log.push(`Add-on ${productId} was not queued: ${(error as Error).message}`); }
+  }
+  task.addOns = undefined;
+  await store.updateDownload(task.id, task);
+  emitSnapshot();
+}
 async function installGameContent(id: string, productId: string): Promise<string> {
   ensureIdle();
   preparingContent = true;
@@ -652,6 +677,7 @@ async function prepareInstall(request: InstallRequest, updateGame?: Game, conten
     productId,
     selectedContentId,
     selectionMarket: selectedContentId ? market : undefined,
+    addOns: content || updateGame ? undefined : installAddOnIds(request.addOns),
     destination,
     status: 'queued',
     progress: null,
@@ -809,6 +835,7 @@ async function runDownload(task: DownloadTask, binary: string, market: string, u
     emitSnapshot();
     downloadNotifications.complete(task);
     if (task.status === 'complete' && !content) void enrichLibraryCovers().then(() => emitSnapshot(), () => { /* Artwork is optional. */ });
+    if (task.status === 'complete' && !content && !updateGame && task.addOns?.length) void queueInstallAddOns(task).catch(() => { /* Logged per add-on. */ });
   }).catch(async (error) => {
     finishControls();
     operations.delete(id);
@@ -1089,6 +1116,9 @@ async function prepareGameLaunch(id: string): Promise<void> {
       return [] as string[];
     });
     if (contentRoots.length) environment.XODUS_CONTENT_ROOTS = [environment.XODUS_CONTENT_ROOTS, ...contentRoots.map(root => 'Z:' + root.replaceAll('/', '\\'))].filter(Boolean).join(';');
+    // Add-ons the runtime should treat as related even when the game's config omits them.
+    const relatedIds = await contentManager().relatedIds(game).catch(() => [] as string[]);
+    if (relatedIds.length) environment.NEXUS_RELATED_PRODUCT_IDS = relatedIds.join(',');
     if (locale) {
       addGameLog(`Selected package language: ${locale}.`);
       await syncPrefixUserLocale(wineCommand, gamePrefix, locale, environment, addGameLog);
@@ -1525,6 +1555,7 @@ function registerIpc(): void {
   });
   ipcMain.handle('game-content', async (_event, id: string) => (await gameContent(id)).plan);
   ipcMain.handle('install-game-content', (_event, id: string, productId: string) => installGameContent(id, productId));
+  ipcMain.handle('install-add-ons', (_event, parents: unknown) => installAddOns(parents));
   ipcMain.handle('update-installed-game', async (_event, id: string) => {
     const game = store.games.find((entry) => entry.id === id);
     if (!game) throw new Error('Game not found.');

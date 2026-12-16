@@ -92,14 +92,40 @@ export function contentOffers(base: Manifest, catalog: unknown, access: Access):
   return { items, packages: selected };
 }
 
+export interface DiscoveredAddOn { productId: string; title: string; downloadBytes?: number }
+
+/** Owned add-ons whose public catalog record names one of the parent games as
+ * its addOnParent and offers a PC MSIXVC package. The catalog link scopes the
+ * list to the game; the license is still checked again before any download. */
+export function catalogAddOns(parents: readonly string[], owned: ReadonlySet<string>, products: readonly RecordValue[]): DiscoveredAddOn[] {
+  const found = new Map<string, DiscoveredAddOn>();
+  for (const product of products) {
+    const id = product?.ProductId;
+    if (typeof id !== 'string' || !productId.test(id) || parents.includes(id) || !owned.has(id) || product.ProductType !== 'Durable') continue;
+    const related = (Array.isArray(product.MarketProperties) ? product.MarketProperties : [])
+      .flatMap((market: RecordValue) => Array.isArray(market?.RelatedProducts) ? market.RelatedProducts : []);
+    if (!related.some((row: RecordValue) => row?.RelationshipType === 'addOnParent' && parents.includes(row.RelatedProductId))) continue;
+    const pc = packages(product);
+    if (!pc.length) continue;
+    const title = product.LocalizedProperties?.find((row: RecordValue) => typeof row?.ProductTitle === 'string')?.ProductTitle?.slice(0, 300) || id;
+    const sizes = pc.map(pkg => pkg.MaxDownloadSizeInBytes).filter((size): size is number => Number.isSafeInteger(size) && size > 0);
+    found.set(id, { productId: id, title, downloadBytes: sizes.length ? Math.max(...sizes) : undefined });
+  }
+  return [...found.values()].sort((a, b) => a.title.localeCompare(b.title));
+}
+
+const catalogTtl = 60 * 60_000;
+const relatedName = 'related-addons.json';
+
 export class GameContent {
   constructor(private dataRoot: string, private fetcher: typeof fetch = fetch) {}
-  private directory(game: Game, id: string): string {
-    if (!productId.test(id)) throw Error('Invalid content product ID.');
+  private catalogCache = new Map<string, { at: number; record?: RecordValue }>();
+  private directory(game: Game, id?: string): string {
+    if (id !== undefined && !productId.test(id)) throw Error('Invalid content product ID.');
     const key = createHash('sha256').update(game.id + '\0' + path.resolve(game.path)).digest('hex').slice(0, 32);
-    return path.join(this.dataRoot, 'content', key, id);
+    return id === undefined ? path.join(this.dataRoot, 'content', key) : path.join(this.dataRoot, 'content', key, id);
   }
-  private async safeDirectory(game: Game, id: string, create = false): Promise<string> {
+  private async safeDirectory(game: Game, id?: string, create = false): Promise<string> {
     const target = this.directory(game, id);
     // Managed content never writes into the base game. Reject symlink redirection
     // at every managed component, including persisted queue destinations.
@@ -115,7 +141,7 @@ export class GameContent {
     return current;
   }
   private async validate(game: Game, id: string, directory: string, family?: string): Promise<Manifest> {
-    const base = await baseManifest(game);
+    const base = await this.manifest(game);
     if (!base.related.includes(id)) throw Error('Content is not declared by this game.');
     const content = contentManifest(await manifestFile(directory, 'MicrosoftGame.config'));
     const appx = parsePackageXml(await manifestFile(directory, 'appxmanifest.xml'));
@@ -159,15 +185,15 @@ export class GameContent {
     }
     return content;
   }
-  async plan(game: Game, readAccess: () => Promise<{ checkedAt: string; accessByProductId: Access }>, market = 'US'): Promise<{ plan: GameContentPlan; packages: ContentPackage[] }> {
-    const base = await baseManifest(game);
-    if (!base.related.length) return { plan: { gameId: game.id, checkedAt: new Date().toISOString(), items: [] }, packages: [] };
-    const access = await readAccess();
-    const catalog: RecordValue = { Products: [] };
-    const ids = [...new Set([base.storeId, ...base.related])];
-    for (let offset = 0; offset < ids.length; offset += 20) {
+  /** Public catalog records, cached per market; a missing product is cached as absent. */
+  private async catalog(ids: readonly string[], market: string): Promise<RecordValue[]> {
+    const region = /^[A-Z]{2}$/.test(market.toUpperCase()) ? market.toUpperCase() : 'US';
+    const now = Date.now(), wanted = [...new Set(ids)].filter(id => productId.test(id));
+    const missing = wanted.filter(id => { const entry = this.catalogCache.get(region + ':' + id); return !entry || now - entry.at > catalogTtl; });
+    for (let offset = 0; offset < missing.length; offset += 20) {
+      const batch = missing.slice(offset, offset + 20);
       const url = new URL('https://displaycatalog.mp.microsoft.com/v7.0/products');
-      url.search = new URLSearchParams({ bigIds: ids.slice(offset, offset + 20).join(','), market: /^[A-Z]{2}$/.test(market.toUpperCase()) ? market.toUpperCase() : 'US', languages: 'en-us,neutral' }).toString();
+      url.search = new URLSearchParams({ bigIds: batch.join(','), market: region, languages: 'en-us,neutral' }).toString();
       const response = await this.fetcher(url, { redirect: 'error', signal: AbortSignal.timeout(20_000) });
       if (!response.ok) throw Error('Microsoft content metadata could not be loaded.');
       if (!response.body) throw Error('Content metadata response is empty.');
@@ -182,11 +208,55 @@ export class GameContent {
           chunks.push(value);
         }
       } finally { await reader.cancel().catch(() => {}); reader.releaseLock(); }
-      const text = new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks));
-      const data = JSON.parse(text);
-      if (!Array.isArray(data.Products) || data.Products.length > 20 || data.Products.some((p: RecordValue) => !ids.slice(offset, offset + 20).includes(p?.ProductId))) throw Error('Unexpected content metadata.');
-      catalog.Products.push(...data.Products);
+      const data = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks)));
+      if (!Array.isArray(data.Products) || data.Products.length > 20 || data.Products.some((p: RecordValue) => !batch.includes(p?.ProductId))) throw Error('Unexpected content metadata.');
+      for (const id of batch) this.catalogCache.set(region + ':' + id, { at: now, record: data.Products.find((p: RecordValue) => p.ProductId === id) });
     }
+    return wanted.map(id => this.catalogCache.get(region + ':' + id)?.record).filter((record): record is RecordValue => Boolean(record));
+  }
+  /** Add-ons found through the catalog for a game whose config does not list them. */
+  private async discovered(game: Game): Promise<string[]> {
+    try {
+      const file = path.join(await this.safeDirectory(game), relatedName);
+      const ids = JSON.parse(await boundedFile(file));
+      return Array.isArray(ids) ? ids.filter((id: unknown): id is string => typeof id === 'string' && productId.test(id)).slice(0, 128) : [];
+    } catch { return []; }
+  }
+  private async remember(game: Game, ids: readonly string[]): Promise<void> {
+    const directory = await this.safeDirectory(game, undefined, true);
+    const temporary = path.join(directory, relatedName + '.' + randomUUID() + '.tmp');
+    await fs.writeFile(temporary, JSON.stringify([...new Set(ids)].slice(0, 128)), { mode: 0o600, flag: 'wx' });
+    await fs.rename(temporary, path.join(directory, relatedName));
+  }
+  /** The game's config, with the catalog-discovered add-ons added to its related products. */
+  private async manifest(game: Game): Promise<Manifest> {
+    const base = await baseManifest(game);
+    const extra = (await this.discovered(game)).filter(id => id !== base.storeId && !base.related.includes(id));
+    return extra.length ? { ...base, related: [...base.related, ...extra].slice(0, 128) } : base;
+  }
+  /** Related products the runtime should treat as this game's add-ons (NEXUS_RELATED_PRODUCT_IDS). */
+  async relatedIds(game: Game): Promise<string[]> {
+    const base = await this.manifest(game);
+    return base.related.filter(id => id !== base.storeId);
+  }
+  /** Owned add-ons with a PC package for a game that is not installed yet. */
+  async installAddOns(parents: readonly string[], owned: readonly string[], market = 'US'): Promise<DiscoveredAddOn[]> {
+    const ownedSet = new Set(owned.filter(id => productId.test(id) && !parents.includes(id)));
+    return catalogAddOns(parents, ownedSet, await this.catalog([...ownedSet], market));
+  }
+  async plan(game: Game, readAccess: () => Promise<{ checkedAt: string; accessByProductId: Access }>, market = 'US'): Promise<{ plan: GameContentPlan; packages: ContentPackage[] }> {
+    let base = await this.manifest(game);
+    const access = await readAccess();
+    // Owned add-ons the config does not declare: the catalog's addOnParent link
+    // names this game. Remember them so install, launch and the runtime agree.
+    const owned = Object.keys(access.accessByProductId).filter(id => id !== base.storeId && !base.related.includes(id));
+    const found = await this.installAddOns([base.storeId], owned, market).catch(() => []);
+    if (found.length) {
+      await this.remember(game, [...await this.discovered(game), ...found.map(item => item.productId)]);
+      base = await this.manifest(game);
+    }
+    if (!base.related.length) return { plan: { gameId: game.id, checkedAt: access.checkedAt, items: [] }, packages: [] };
+    const catalog: RecordValue = { Products: await this.catalog([base.storeId, ...base.related], market) };
     const offers = contentOffers(base, catalog, access.accessByProductId);
     const installed = new Set(await this.installedIds(game));
     for (const item of offers.items) if (installed.has(item.productId)) {
@@ -195,7 +265,7 @@ export class GameContent {
     return { plan: { gameId: game.id, checkedAt: access.checkedAt, items: offers.items }, packages: offers.packages };
   }
   async prepare(game: Game, pkg: ContentPackage): Promise<string> {
-    const base = await baseManifest(game);
+    const base = await this.manifest(game);
     if (!base.related.includes(pkg.productId) || !contentId.test(pkg.contentId)) throw Error('Invalid content installation.');
     const directory = await this.safeDirectory(game, pkg.productId, true);
     await fs.unlink(path.join(directory, markerName)).catch(error => { if (error.code !== 'ENOENT') throw error; });
@@ -209,7 +279,7 @@ export class GameContent {
     await fs.rename(temporary, path.join(directory, markerName));
   }
   private async installedIds(game: Game): Promise<string[]> {
-    const base = await baseManifest(game), installed: string[] = [];
+    const base = await this.manifest(game), installed: string[] = [];
     for (const id of base.related) {
       try {
         const directory = await this.safeDirectory(game, id);

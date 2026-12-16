@@ -144,6 +144,8 @@ export interface DownloadTask {
   productId: string;
   selectedContentId?: string;
   selectionMarket?: string;
+  /** Add-ons chosen in the install dialog, queued after this install completes. */
+  addOns?: string[];
   destination: string;
   status: 'queued' | 'running' | 'paused' | 'complete' | 'failed' | 'cancelled';
   canPause?: boolean;
@@ -285,6 +287,15 @@ export interface InstallRequest {
   destination: string;
   selectedContentId?: string;
   selectionMarket?: string;
+  /** Owned add-ons to queue once the game install completes. */
+  addOns?: string[];
+}
+
+/** An owned add-on of a game about to be installed, from the public catalog. */
+export interface InstallAddOn {
+  productId: string;
+  title: string;
+  downloadBytes?: number;
 }
 
 export interface InstallChoice {
@@ -447,6 +458,7 @@ export interface LauncherApi {
   getAccountLibrary(kind: AccountLibraryPage['kind'], cursor?: string, refresh?: boolean): Promise<AccountLibraryPage>;
   startInstall(request: InstallRequest): Promise<string>;
   getInstallPlan(productId: string): Promise<InstallPlan>;
+  getInstallAddOns?(parents: string[]): Promise<InstallAddOn[]>;
   getGameContent(id: string): Promise<GameContentPlan>;
   installGameContent(id: string, productId: string): Promise<string>;
   updateInstalledGame(id: string): Promise<string>;
