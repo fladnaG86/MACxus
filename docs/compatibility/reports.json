@@ -1568,6 +1568,76 @@
           ]
         }
       ]
+    },
+    {
+      "id": "death-stranding-directors-cut",
+      "title": "DEATH STRANDING DIRECTOR'S CUT",
+      "store": "microsoft-store",
+      "storeId": "9NQGN8TGNT8P",
+      "reports": [
+        {
+          "id": "death-stranding-directors-cut-highball-gptk-d3dmetal-m1pro",
+          "result": "works",
+          "layer": "highball",
+          "layerVersion": "engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer",
+          "architecture": "x86_64-rosetta",
+          "macOS": "27.2",
+          "chip": "M1 Pro",
+          "macModel": "MacBook Pro (16-core GPU, 32 GB)",
+          "macxusVersion": "0.3.11 (main 34955e6) + #32 prototype",
+          "gameVersion": "1.4.1961.0",
+          "runtimeVersion": "xodus-nexus-runtime-11.0-20261022-gf4adc821",
+          "graphics": {
+            "backend": "d3dmetal",
+            "version": "Game Porting Toolkit 3.0"
+          },
+          "testedAt": "2026-12-15",
+          "scope": [
+            "launch",
+            "gameplay"
+          ],
+          "checks": {
+            "launch": "passed",
+            "gameplay": "passed",
+            "video": "unknown",
+            "audio": "unknown",
+            "online": "unknown"
+          },
+          "controllers": [],
+          "requirements": [
+            {
+              "en": "Tested with the no-CrossOver prototype from #32 (not in a release yet): CrossOver was not installed; Highball took D3DMetal from Apple's Game Porting Toolkit 3.0.",
+              "it": "Provato con il prototipo senza CrossOver di #32 (non ancora in una release): CrossOver non era installato; Highball usava D3DMetal dal Game Porting Toolkit 3.0 di Apple."
+            },
+            {
+              "en": "DLSS: launch option D3DM_ENABLE_METALFX=1 %command% makes D3DMetal offer NVIDIA DLSS, which runs as MetalFX temporal upscaling (the Metal HUD shows the MetalFX input and target resolutions). Without it the game offers only NIS, FSR 1.0/2.0 and XeSS: XeSS and FSR 1.0 cost performance and tear, and FSR 2.0 Quality loses the rain and some particles.",
+              "it": "DLSS: l'opzione di avvio D3DM_ENABLE_METALFX=1 %command% fa offrire a D3DMetal NVIDIA DLSS, eseguito come upscaling temporale MetalFX (l'HUD Metal mostra le risoluzioni di ingresso e di destinazione di MetalFX). Senza, il gioco offre solo NIS, FSR 1.0/2.0 e XeSS: XeSS e FSR 1.0 costano prestazioni e producono tearing, e FSR 2.0 Qualità perde la pioggia e alcune particelle."
+            },
+            {
+              "en": "Resolutions above 1600×900: set RetinaMode=\"y\" under HKCU\\Software\\Wine\\Mac Driver in the Highball prefix. Wine then reports the panel's real pixels (3456×2234 instead of 1728×1117), so the game offers 1920×1080, 2560×1440 and up. It applies to every game in that prefix.",
+              "it": "Risoluzioni oltre 1600×900: impostare RetinaMode=\"y\" in HKCU\\Software\\Wine\\Mac Driver nel prefisso Highball. Wine riporta allora i pixel reali del pannello (3456×2234 invece di 1728×1117), così il gioco offre 1920×1080, 2560×1440 e oltre. Vale per tutti i giochi di quel prefisso."
+            },
+            {
+              "en": "Settings: fullscreen, highest preset, motion blur off.",
+              "it": "Impostazioni: schermo intero, preset massimo, motion blur disattivato."
+            },
+            {
+              "en": "Saves: no Xbox cloud save activity was observed (no XGameSave calls), so saves stay local to this Mac.",
+              "it": "Salvataggi: nessuna attività di salvataggio cloud Xbox osservata (nessuna chiamata XGameSave), quindi i salvataggi restano locali su questo Mac."
+            }
+          ],
+          "summary": {
+            "en": "Direct3D 12 on D3DMetal. GPU-bound at the highest settings: 1600×900 native about 48 FPS (20.5 ms GPU); DLSS Quality via MetalFX 1067×600 → 1600×900 about 58 FPS (17.0 ms); with Retina mode, DLSS Balanced 1280×720 → 2560×1440 about 47 FPS (21.2 ms). No errors in the logs.",
+            "it": "Direct3D 12 su D3DMetal. Limitato dalla GPU alle impostazioni massime: 1600×900 nativo circa 48 FPS (20,5 ms di GPU); DLSS Qualità tramite MetalFX 1067×600 → 1600×900 circa 58 FPS (17,0 ms); con la modalità Retina, DLSS Bilanciato 1280×720 → 2560×1440 circa 47 FPS (21,2 ms). Nessun errore nei log."
+          },
+          "sources": [
+            {
+              "kind": "community",
+              "url": "https://github.com/fladnaG86/MACxus/issues/32"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
