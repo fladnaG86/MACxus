@@ -144,7 +144,7 @@ export function GameDetailsContent({ game, back, play, manage, status, notices, 
     <div className="gd-page-content">
       <section className="gd-play-row" data-gamepad-action-row aria-label={t("Game actions and activity")}>
         <div className="button-row gd-play-controls">{play}</div>
-        <div className="gd-stat"><Clock3 /><div><span>{t("Xbox time played")}{' '}<button className="gd-refresh" aria-label={t("Refresh Xbox activity")} disabled={activityLoading} onClick={refresh}>{activityLoading ? <LoaderCircle className="spin" /> : <RefreshCw />}</button></span><strong>{activityLoading && !activity ? t("Loading…") : formatMinutes(activity?.minutesPlayed, t)}</strong><small>{activityLoading ? t("Reading Xbox activity…") : activityNote(activity, t)}</small></div></div>
+        <div className="gd-stat"><Clock3 /><div><span>{activity?.minutesSource === 'local' ? t("Time played") : t("Xbox time played")}{' '}<button className="gd-refresh" aria-label={t("Refresh Xbox activity")} disabled={activityLoading} onClick={refresh}>{activityLoading ? <LoaderCircle className="spin" /> : <RefreshCw />}</button></span><strong>{activityLoading && !activity ? t("Loading…") : formatMinutes(activity?.minutesPlayed, t)}</strong><small>{activityLoading ? t("Reading Xbox activity…") : activityNote(activity, t)}</small></div></div>
         <div className="gd-stat gd-last-played"><div><span>{t("Last played")}</span><strong>{activityLoading && !activity ? t("Loading…") : lastPlayed}</strong>{activity?.lastPlayed ? <small>{activity.lastPlayedSource === 'local' ? t("On this Mac") : t("From Xbox")}</small> : null}</div></div>
         {(!installPreview || packages.length < 2) ? <PackageSize value={(packages.length === 1 ? packages[0].size : undefined) ?? details?.size} loading={metadataLoading || installSizeLoading} installedBytes={installedBytes} installedLoading={installedSizeLoading} stats /> : null}
         {manage === undefined ? null : <details ref={manageRef} className="gd-actions" data-game-menu={manageOpen ? '' : undefined} onToggle={event => setManageOpen(event.currentTarget.open)}><summary aria-label={t("More game actions")}><MoreHorizontal /><span>{t("Manage")}</span></summary><div role="menu" aria-label={t("Manage game")} onClick={event => { if ((event.target as HTMLElement).closest('button:not(:disabled)')) closeManage(); }}>{manage}</div></details>}
@@ -207,5 +207,13 @@ export function GameDetails(props: PageProps & { data: AppSnapshot }) {
     void window.launcher.getGameActivity(game.id, refresh).then(value => { if (request.current === id) setActivity(value); }).catch(() => { if (request.current === id) setActivity({ status: 'error' }); }).finally(() => { if (request.current === id) setActivityLoading(false); });
   }, [game.id, data.auth.username, data.auth.stored, data.auth.running, data.backend.binaryPath]);
   useEffect(() => { setActivity(undefined); loadActivity(); return () => { request.current++; }; }, [loadActivity]);
+  // A finished session updates the local record: re-read activity, Xbox included, without a manual refresh.
+  const localPlayed = game.localPlay?.lastPlayed;
+  const seenLocalPlay = useRef(localPlayed);
+  useEffect(() => {
+    if (!localPlayed || localPlayed === seenLocalPlay.current) return;
+    seenLocalPlay.current = localPlayed;
+    loadActivity(true);
+  }, [localPlayed, loadActivity]);
   return <GameDetailsContent {...props} details={details} activity={activity} metadataLoading={metadataLoading} metadataError={metadataError} installPlan={installPlan} installSizeLoading={installSizeLoading} installedBytes={installedBytes} installedSizeLoading={installedSizeLoading} activityLoading={activityLoading} refresh={() => loadActivity(true)} achievements={<Achievements gameId={game.id} title={game.title} data={data} />} />;
 }
