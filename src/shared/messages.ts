@@ -673,6 +673,17 @@ export const italianMessages = {
   "Owned add-ons are queued after the game finishes installing. You can also install them later from Manage content.": "I contenuti aggiuntivi posseduti vengono messi in coda al termine dell'installazione del gioco. Puoi installarli anche pi\u00f9 tardi da Gestisci contenuti.",
   "Select all": "Seleziona tutto",
   "Select none": "Deseleziona tutto",
+  "Select {value0}": "Seleziona {value0}",
+  "Install {value0} items?": "Installare {value0} elementi?",
+  "{value0} items added to Install Queue.": "{value0} elementi aggiunti alla coda installazioni.",
+  "Install selected ({value0})": "Installa selezionati ({value0})",
+  "Install-time licensing is checked again by Xodus.": "Xodus verifica di nuovo la licenza durante l'installazione.",
+  "No active account license was verified.": "Nessuna licenza attiva dell'account è stata verificata.",
+  "No unambiguous related PC MSIXVC content package was verified.": "Non è stato verificato un pacchetto di contenuti PC MSIXVC correlato univoco.",
+  "Installed. The runtime verifies the license when requested.": "Installato. Il runtime verifica la licenza quando richiesto.",
+  "Installed files retained, but no active account license was verified.": "File installati conservati, ma nessuna licenza attiva dell'account è stata verificata.",
+  "No supported licensed content package was verified.": "Non è stato verificato alcun pacchetto di contenuti con licenza supportato.",
+  "This game is already in the install queue.": "Questo gioco è già nella coda installazioni.",
 } as const;
 
 export type MessageKey = keyof typeof italianMessages;

@@ -601,16 +601,30 @@ async function installAddOns(parents: unknown) {
 async function queueInstallAddOns(task: DownloadTask): Promise<void> {
   const game = store.games.find(entry => path.resolve(entry.path) === path.resolve(task.destination));
   if (!game || !task.addOns?.length) return;
-  for (const productId of task.addOns) {
-    try { await installGameContent(game.id, productId); task.log.push(`Queued add-on ${productId}.`); }
-    catch (error) { task.log.push(`Add-on ${productId} was not queued: ${(error as Error).message}`); }
-  }
+  try {
+    const result = await installGameContents(game.id, task.addOns);
+    for (const productId of result.queued) task.log.push(`Queued add-on ${productId}.`);
+    for (const { productId, error } of result.failed) task.log.push(`Add-on ${productId} was not queued: ${error}`);
+  } catch (error) { task.log.push(`Add-ons were not queued: ${(error as Error).message}`); }
   task.addOns = undefined;
   await store.updateDownload(task.id, task);
   emitSnapshot();
 }
 async function installGameContent(id: string, productId: string): Promise<string> {
-  ensureIdle();
+  const result = await installGameContents(id, [productId]);
+  if (result.failed.length) throw Error(result.failed[0].error);
+  return result.queued[0];
+}
+/**
+ * Queue several related content packages of one game. The account and catalog
+ * are checked once; each package then joins the install queue behind whatever
+ * is already downloading, exactly like a game install. One package that cannot
+ * be queued does not stop the others.
+ */
+async function installGameContents(id: string, productIds: readonly string[]): Promise<{ queued: string[]; failed: { productId: string; error: string }[] }> {
+  const ids = [...new Set(productIds)];
+  if (!ids.length || ids.length > 64 || ids.some(productId => typeof productId !== 'string' || !/^[A-Z0-9]{12}$/.test(productId))) throw Error('Invalid Store Product ID.');
+  ensureIdle('install');
   preparingContent = true;
   try {
     const manager = contentManager();
@@ -618,15 +632,25 @@ async function installGameContent(id: string, productId: string): Promise<string
     if (shutdownStarted) throw Error('The launcher is closing.');
     if (!plan.runtimeSupported) throw Error('Update the Nexus runtime in Settings to install and use related content.');
     const game = store.games.find(entry => entry.id === id);
-    const item = plan.items.find(item => item.productId === productId);
-    const pkg = packages.find(pkg => pkg.productId === productId);
-    if (!game || !item?.access || !pkg || !['available', 'installed'].includes(item.status)) throw Error('No supported licensed content package was verified.');
+    if (!game) throw Error('Game not found.');
     // Downloads use the existing genuine license-checked backend, not catalog URLs.
+    // A running queue download is expected here; the queued job re-checks for an
+    // external Xodus download when its turn comes.
     requireBackend('streaming');
-    if (await backend.externalDownloadRunning()) throw Error('Another Xodus download is running.');
-    const destination = await manager.prepare(game, pkg);
-    preparingInstall = true;
-    return await prepareInstall({ productId, title: `${game.title}: ${item.title}`, destination }, undefined, { game, pkg, manager });
+    const queued: string[] = [];
+    const failed: { productId: string; error: string }[] = [];
+    for (const productId of ids) {
+      try {
+        const item = plan.items.find(item => item.productId === productId);
+        const pkg = packages.find(pkg => pkg.productId === productId);
+        if (!item?.access || !pkg || !['available', 'installed'].includes(item.status)) throw Error('No supported licensed content package was verified.');
+        const destination = await manager.prepare(game, pkg);
+        preparingInstall = true;
+        queued.push(await prepareInstall({ productId, title: `${game.title}: ${item.title}`, destination }, undefined, { game, pkg, manager }));
+      } catch (error) { failed.push({ productId, error: (error as Error).message }); }
+      finally { preparingInstall = false; }
+    }
+    return { queued, failed };
   } finally { preparingContent = false; preparingInstall = false; }
 }
 
@@ -1555,6 +1579,7 @@ function registerIpc(): void {
   });
   ipcMain.handle('game-content', async (_event, id: string) => (await gameContent(id)).plan);
   ipcMain.handle('install-game-content', (_event, id: string, productId: string) => installGameContent(id, productId));
+  ipcMain.handle('install-game-contents', (_event, id: string, productIds: unknown) => installGameContents(id, Array.isArray(productIds) ? productIds : []));
   ipcMain.handle('install-add-ons', (_event, parents: unknown) => installAddOns(parents));
   ipcMain.handle('update-installed-game', async (_event, id: string) => {
     const game = store.games.find((entry) => entry.id === id);

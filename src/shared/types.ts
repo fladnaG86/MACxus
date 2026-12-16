@@ -461,6 +461,8 @@ export interface LauncherApi {
   getInstallAddOns?(parents: string[]): Promise<InstallAddOn[]>;
   getGameContent(id: string): Promise<GameContentPlan>;
   installGameContent(id: string, productId: string): Promise<string>;
+  /** Queue several content packages of one game; one that cannot be queued does not stop the others. */
+  installGameContents(id: string, productIds: string[]): Promise<{ queued: string[]; failed: { productId: string; error: string }[] }>;
   updateInstalledGame(id: string): Promise<string>;
   getDownloadCancelOptions(id: string): Promise<DownloadCancelOptions>;
   cancelDownload(id: string, mode?: 'keep' | 'delete-files'): Promise<void>;

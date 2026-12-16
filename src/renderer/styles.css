@@ -636,6 +636,12 @@ button.primary, button.secondary { border-radius: 5px; min-height: 40px; font-si
 .content-list strong, .content-list small { display: block; overflow-wrap: anywhere; }
 .content-list small { margin-top: 5px; color: #b6bec8; }
 .content-list button { flex-shrink: 0; }
+.content-list article > input[type=checkbox] { flex-shrink: 0; width: 18px; height: 18px; margin: 0; }
+.content-list article > div { flex: 1; }
+.content-list article.selected { border-color: #6b7280; }
+.content-select-bar { display: flex; gap: 8px; margin-top: 16px; }
+.content-select-bar .primary { margin-left: auto; }
+.content-errors { white-space: pre-line; }
 .keyring-setup { margin: 16px 0; padding: 14px; border: 1px solid var(--border, #3a4046); border-radius: 6px; }
 .keyring-status { display: flex; align-items: flex-start; gap: 10px; }
 .keyring-status > svg { flex: 0 0 20px; width: 20px; height: 20px; }
