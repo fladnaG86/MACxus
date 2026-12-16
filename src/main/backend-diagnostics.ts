@@ -7,7 +7,11 @@ import { sessionStages, ticketFailureDiagnostic } from './session-errors.js';
 import { contentLicenseDiagnostic, contentLicenseStages } from '../shared/content-license.js';
 import { transferDiagnostic, transferStages } from '../shared/transfer-failure.js';
 
-const operations = new Set(['account', 'profile', 'achievements', 'library', 'login', 'logout', 'streaming', 'download', 'license', 'run', 'resolve-package', 'service', 'probe']);
+const operations = new Set(['account', 'profile', 'achievements', 'game-activity', 'library', 'login', 'logout', 'streaming', 'download', 'license', 'run', 'resolve-package', 'service', 'probe']);
+/** Xbox activity parts: the stage names which read failed; the status is the service's HTTP answer, or 0. */
+const activityStages = new Set(['activity-stats-request', 'activity-stats-http', 'activity-stats-read', 'activity-stats-invalid',
+  'activity-history-request', 'activity-history-http', 'activity-history-read', 'activity-history-invalid',
+  'activity-profile', 'activity-session', 'activity-unavailable', 'activity-timeout']);
 const credentialStages = new Set(['keyring-unavailable', 'keyring-invalid-data', 'keyring-missing-data', 'keyring-write-verification', 'credential-io', 'device-authentication']);
 const stages = new Set([
   ...sessionStages,
@@ -19,6 +23,7 @@ const stages = new Set([
   'entitlement-shape', 'entitlement-count', 'entitlement-product', 'entitlement-status', 'entitlement-trial', 'entitlement-sharing',
   'entitlement-expiry', 'entitlement-parent', 'entitlements-request', 'entitlements-http', 'entitlements-cursor', 'entitlements-pagination',
   'entitlements-size', 'entitlements-read', 'entitlements-json', 'entitlements-inconsistent', 'complete', 'partial',
+  ...activityStages,
   'timeout', 'invalid-response', 'loader-library', 'panic', 'ready', 'protocol-error', 'cancelled', 'window-error', 'spawn-not-found', 'spawn-permission',
 ]);
 type Event = 'start' | 'exit' | 'spawn-error' | 'diagnostic' | 'validation';
@@ -123,13 +128,19 @@ export class BackendDiagnosticReader {
     const content = contentLicenseDiagnostic(line);
     const transfer = transferDiagnostic(line);
     const ticket = ticketFailureDiagnostic(line);
+    const activity = /^NEXUS_ACTIVITY_DIAGNOSTIC_V1 ([a-z-]+) (\d{1,3})$/.exec(line);
     const numeric = /^NEXUS_LIBRARY_DIAGNOSTIC_V1 ([a-z-]+) (\d{1,3}) (\d{1,6})$/.exec(line);
     const legacy = /^Account library unavailable \(([a-z-]+)\); credentials and installed games are unchanged\.$/.exec(line);
     if (credential && credentialStages.has(credential[1])) stage = credential[1];
     else if (ticket && ['library', 'profile'].includes(this.operation)) { stage = ticket.stage; serviceCode = ticket.serviceCode; }
     else if (transfer && ['streaming', 'download'].includes(this.operation)) { stage = transfer.stage; status = transfer.status; }
     else if (content && ['streaming', 'download', 'license', 'run'].includes(this.operation)) { stage = content.stage; status = content.status; }
-    else if (session && ['library', 'profile'].includes(this.operation) && sessionStages.has(session[1])) stage = session[1];
+    else if (session && ['library', 'profile', 'game-activity'].includes(this.operation) && sessionStages.has(session[1])) stage = session[1];
+    else if (activity && this.operation === 'game-activity' && activityStages.has(activity[1])) {
+      const code = Number(activity[2]);
+      if (code !== 0 && (code < 100 || code > 599)) return;
+      stage = activity[1]; status = code || undefined;
+    }
     else if (numeric && this.operation === 'library') {
       stage = numeric[1]; status = Number(numeric[2]); skipped = Number(numeric[3]);
       if ((status !== 0 && (status < 100 || status > 599)) || skipped > 200_000) return;
