@@ -1763,7 +1763,7 @@ function registerIpc(): void {
     if ((['market', 'winePath', 'externalXodusRoot', 'runtimeRoot'] as const).some(key => patch[key] !== undefined && patch[key] !== store.settings[key])) ensureIdle();
     const allowed: Partial<Settings> = {};
     if (patch.language !== undefined) {
-      if (patch.language !== 'en' && patch.language !== 'it') throw new Error('Unsupported interface language.');
+      if (patch.language !== 'en' && patch.language !== 'it' && patch.language !== 'es') throw new Error('Unsupported interface language.');
       allowed.language = patch.language;
     }
     if (patch.downloadLimitMiB !== undefined) allowed.downloadLimitMiB = patch.downloadLimitMiB;
