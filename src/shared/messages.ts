@@ -668,7 +668,9 @@ export const italianMessages = {
   "Credentials are stored.": "Le credenziali sono memorizzate.",
   "The backend is included with MACxus. Git, Rust and protoc are not needed to sign in or play.": "Il backend è incluso in MACxus. Git, Rust e protoc non servono per accedere o giocare.",
   "Included with MACxus": "Incluso in MACxus",
-  "Building from source is only needed for backend development. The included backend is ready to use.": "La compilazione dal sorgente serve solo per sviluppare il backend. Il backend incluso è pronto all’uso."
+  "Building from source is only needed for backend development. The included backend is ready to use.": "La compilazione dal sorgente serve solo per sviluppare il backend. Il backend incluso è pronto all’uso.",
+  "Recorded on this Mac. Xbox has no time played for this game.": "Registrato su questo Mac. Xbox non ha tempo di gioco per questo titolo.",
+  "On this Mac": "Su questo Mac"
 } as const;
 
 export type MessageKey = keyof typeof italianMessages;
