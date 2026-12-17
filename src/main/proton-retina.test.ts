@@ -1,8 +1,8 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { access, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, it } from 'vitest';
-import { prefixRetinaMode } from './proton';
+import { prefixRetinaMode, syncPrefixRetinaMode } from './proton';
 
 let dir: string | undefined;
 afterEach(async () => { if (dir) await rm(dir, { recursive: true, force: true }); dir = undefined; });
@@ -24,4 +24,31 @@ it('treats a missing value, section or user.reg as off, the Wine default', async
   expect(await prefixRetinaMode(await prefix('[Software\\\\Wine\\\\Mac Driver] 1\n"AllowSetGamma"=dword:00000000\n'))).toBe(false);
   expect(await prefixRetinaMode(await prefix(''))).toBe(false);
   expect(await prefixRetinaMode(await prefix())).toBe(false);
+});
+
+it('matches the section and value names case-insensitively, as the registry does', async () => {
+  expect(await prefixRetinaMode(await prefix('[Software\\\\Wine\\\\Mac driver] 1\n"retinamode"="y"\n'))).toBe(true);
+});
+
+it('turns RetinaMode off only when MACxus turned it on', async () => {
+  const lines: string[] = [];
+  const log = (line: string) => lines.push(line);
+  const marker = () => access(path.join(dir!, '.macxus-retina')).then(() => true, () => false);
+  const off = '[Software\\\\Wine\\\\Mac Driver] 1\n"RetinaMode"="n"\n';
+  const on = '[Software\\\\Wine\\\\Mac Driver] 1\n"RetinaMode"="y"\n';
+  // A bottle-wide setting the user chose is left alone by a game without the option.
+  await prefix(on);
+  await syncPrefixRetinaMode('/usr/bin/true', dir!, false, {}, log);
+  expect(lines).toEqual([]); expect(await marker()).toBe(false);
+  // Already on: MACxus does not claim it.
+  await syncPrefixRetinaMode('/usr/bin/true', dir!, true, {}, log);
+  expect(lines).toEqual([]); expect(await marker()).toBe(false);
+  // MACxus turns it on for a game, and records that it did.
+  await writeFile(path.join(dir!, 'user.reg'), off, 'latin1');
+  await syncPrefixRetinaMode('/usr/bin/true', dir!, true, {}, log);
+  expect(lines).toHaveLength(1); expect(await marker()).toBe(true);
+  // A later game without the option turns it back off.
+  await writeFile(path.join(dir!, 'user.reg'), on, 'latin1');
+  await syncPrefixRetinaMode('/usr/bin/true', dir!, false, {}, log);
+  expect(lines).toHaveLength(2); expect(await marker()).toBe(false);
 });
