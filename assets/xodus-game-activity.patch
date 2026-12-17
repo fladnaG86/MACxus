@@ -73,7 +73,7 @@
          SubCommand::Extract {
 --- /dev/null
 +++ b/crates/xodus-cli/src/commands/game_activity.rs
-@@ -0,0 +1,142 @@
+@@ -0,0 +1,174 @@
 +//! Optional Xbox activity read. No interactive login, presence or statistics writes.
 +use std::{process::ExitCode, time::Duration};
 +use serde_json::{Value, json};
@@ -100,7 +100,8 @@
 +            for stat in list["stats"].as_array().ok_or("stats-shape")? {
 +                if stat["name"].as_str() != Some("MinutesPlayed") { continue; }
 +                if stat["xuid"].as_str() != Some(xuid) { return Err("stats-user"); }
-+                let raw = stat["value"].as_str().ok_or("stats-value")?;
++                // A title that never recorded play time lists the stat without a value.
++                let raw = match stat.get("value") { None | Some(Value::Null) => continue, Some(value) => value.as_str().ok_or("stats-value")? };
 +                if raw.is_empty() || raw.len() > 32 || !raw.bytes().all(|c| c.is_ascii_digit() || c == b'.') { return Err("stats-value"); }
 +                let n = raw.parse::<f64>().map_err(|_| "stats-value")?;
 +                if !n.is_finite() || !(0.0..=1_000_000_000.0).contains(&n) { return Err("stats-range"); }
@@ -134,6 +135,18 @@
 +    Ok(date.filter(|s| (20..=40).contains(&s.len()) && s.is_ascii() && !s.chars().any(char::is_control)).map(str::to_owned))
 +}
 +
++/// A failed part of the activity read: a stage for the launcher's allowlisted
++/// diagnostics and the HTTP status when the service answered (0 otherwise).
++type Failure = (&'static str, u16);
++
++fn diagnostic((stage, status): Failure) { eprintln!("NEXUS_ACTIVITY_DIAGNOSTIC_V1 {stage} {status}"); }
++
++async fn read(response: reqwest::Response, limit: usize, http: &'static str, size: &'static str) -> Result<Vec<u8>, Failure> {
++    let status = response.status();
++    if !status.is_success() { return Err((http, status.as_u16())); }
++    bounded(response, limit).await.map_err(|_| (size, status.as_u16()))
++}
++
 +async fn lookup(tokens: &TokenManager, title_id: u32) -> Result<Value, &'static str> {
 +    let (client, authorization, account) = xbox_session(tokens).await?;
 +    let response = client.get("https://profile.xboxlive.com/users/me/profile/settings?settings=Gamertag")
@@ -147,19 +160,23 @@
 +    let stats = async {
 +        let response = client.post("https://userstats.xboxlive.com/batch")
 +            .header("Authorization", &authorization).header("x-xbl-contract-version", "2")
-+            .json(&body).send().await.map_err(|_| "stats-request")?;
-+        let bytes = bounded(response, 256 * 1024).await?;
-+        minutes(&serde_json::from_slice(&bytes).map_err(|_| "stats-json")?, &xuid, title_id)
++            .json(&body).send().await.map_err(|_| ("activity-stats-request", 0))?;
++        let bytes = read(response, 256 * 1024, "activity-stats-http", "activity-stats-read").await?;
++        minutes(&serde_json::from_slice(&bytes).map_err(|_| ("activity-stats-invalid", 0))?, &xuid, title_id).map_err(|_| ("activity-stats-invalid", 0))
 +    };
 +    let history = async {
-+        let response = client.get(format!("https://titlehub.xboxlive.com/users/xuid({xuid})/titles/titleid({title_id})/decoration/detail"))
++        let response = client.get(format!("https://titlehub.xboxlive.com/users/xuid({xuid})/titles/titleid({title_id})/decoration/titlehistory"))
 +            .header("Authorization", &authorization).header("x-xbl-contract-version", "2")
-+            .send().await.map_err(|_| "title-request")?;
-+        let bytes = bounded(response, 256 * 1024).await?;
-+        last_played(&serde_json::from_slice(&bytes).map_err(|_| "title-json")?, &xuid, title_id)
++            // Title Hub answers 400 without a locale, and fills titleHistory only for this decoration.
++            .header("Accept-Language", "en-US")
++            .send().await.map_err(|_| ("activity-history-request", 0))?;
++        let bytes = read(response, 256 * 1024, "activity-history-http", "activity-history-read").await?;
++        last_played(&serde_json::from_slice(&bytes).map_err(|_| ("activity-history-invalid", 0))?, &xuid, title_id).map_err(|_| ("activity-history-invalid", 0))
 +    };
 +    let (played, history) = tokio::join!(stats, history);
 +    // One unavailable statistic must not hide the other. Do not invent zero.
++    if let Err(failure) = &played { diagnostic(*failure); }
++    if let Err(failure) = &history { diagnostic(*failure); }
 +    let (played_ok, history_ok) = (played.is_ok(), history.is_ok());
 +    if !played_ok && !history_ok { return Err("activity-unavailable"); }
 +    let played = played.ok().flatten();
@@ -176,7 +193,17 @@
 +            if json_output { println!("{value}"); } else { println!("{}", value["minutesPlayed"]); }
 +            ExitCode::SUCCESS
 +        }
-+        _ => { eprintln!("Xbox activity unavailable: request-failed"); ExitCode::FAILURE }
++        failed => {
++            let stage = match failed {
++                Err(_) => "activity-timeout",
++                Ok(Err(stage)) if stage.starts_with("profile") => "activity-profile",
++                Ok(Err("activity-unavailable")) => "activity-unavailable",
++                Ok(Err(_)) => "activity-session",
++                Ok(Ok(_)) => unreachable!(),
++            };
++            diagnostic((stage, 0));
++            eprintln!("Xbox activity unavailable: request-failed"); ExitCode::FAILURE
++        }
 +    }
 +}
 +
@@ -195,6 +222,11 @@
 +    fn activity_distinguishes_missing_from_real_zero_and_fractions() {
 +        assert_eq!(minutes(&json!({"statlistscollection":[]}), "123", 42).unwrap(), None);
 +        for (raw, n) in [("0",0.0),("0.5",0.5)] { assert_eq!(minutes(&json!({"statlistscollection":[list(json!(raw))]}),"123",42).unwrap(),Some(n)); }
++    }
++    #[test]
++    fn activity_reads_a_stat_without_value_as_never_recorded() {
++        let empty = json!({"statlistscollection":[{"arrangebyfield":"xuid","arrangebyfieldid":"123","stats":[{"name":"MinutesPlayed","xuid":"123","type":"Integer","properties":{}}]}]});
++        assert_eq!(minutes(&empty, "123", 42).unwrap(), None);
 +    }
 +    #[test]
 +    fn activity_rejects_wrong_users_titles_conflicts_and_unsafe_values() {

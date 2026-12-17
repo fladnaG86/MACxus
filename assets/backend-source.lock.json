@@ -29,7 +29,7 @@
     { "file": "xodus-license-sku.patch", "sha256": "b7c93b6ead7120c5b2af3616e80c0dadf56326a8bc81a2526a5e1f2700f58e20" },
     { "file": "xodus-keyring-credentials.patch", "sha256": "8b354f95b864ffd7eadb02f0d54eb1361bb92fde14ff8696fabfea5c43d03811" },
     { "file": "xodus-library-resilience.patch", "sha256": "0136157efe8a1419f91243c496656c4d043422e126c40e4a552e769c53de3545" },
-    { "file": "xodus-game-activity.patch", "sha256": "89bfd422f951515dd393eb479901ff9613441c627d139918c233a19ec21f1e06" },
+    { "file": "xodus-game-activity.patch", "sha256": "d9b85cabe30fe18bec77ea25f864f7b4111984a528154e1a21bcf14f36b35fa6" },
     { "file": "xodus-achievements.patch", "sha256": "55e4b56b943f491da4c9836a5d6655417ed63ab6383576a8e0f153ec986039b0" },
     { "file": "xodus-session-recovery.patch", "sha256": "fa67d768214247a5955716b9691616b45330ebda504703bf372fdda2252b0831" },
     { "file": "xodus-content-response.patch", "sha256": "e9997951526cfa08e3dd8c5fc4c383bf630e7ab8992d9e211acee40fdc6422a4" },
