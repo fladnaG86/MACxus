@@ -5,7 +5,7 @@ PE builds of the Xodus Nexus runtime release `xodus-nexus-runtime-11.0-20261022-
 
 | DLL | Patches |
 | --- | --- |
-| `xgameruntime.dll` | `wine-macos-gs-last-error.patch`, `xgameruntime-xstore-queries.patch`, `xgameruntime-macos-store-dlc.patch` |
+| `xgameruntime.dll` | `wine-macos-gs-last-error.patch`, `xgameruntime-xstore-queries.patch`, `xgameruntime-macos-store-dlc.patch`, `xgameruntime-title-presence.patch` |
 | `windows.web.dll`, `twinapi.appcore.dll`, `gamingtcui.dll`, `winhttp.dll` | `wine-macos-gs-last-error.patch` |
 
 The launcher installs them only on that runtime release (see `manifest.json`). A DLL placed in

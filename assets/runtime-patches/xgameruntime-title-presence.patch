@@ -1,0 +1,216 @@
+Publish Xbox title presence while a signed-in title runs, as Gaming Services does on Windows.
+The heartbeat stops with the runtime or the game main thread, and reuses its XSTS token for an hour.
+
+--- a/dlls/xgameruntime/main.c
++++ b/dlls/xgameruntime/main.c
+@@ -80,10 +80,12 @@
+             InitializeCriticalSection( &processQueueSection );
+             if (SUCCEEDED(IXThreadingImpl_XTaskQueueCreate( x_threading_impl, XTaskQueueDispatchMode_ThreadPool, XTaskQueueDispatchMode_ThreadPool, &queue )))
+                 IXThreadingImpl_XTaskQueueSetCurrentProcessTaskQueue( x_threading_impl, queue );
++            xuser_presence_attach();
+         case DLL_THREAD_ATTACH:
+             TlsSetValue( tlsIndex, FALSE );
+             break;
+         case DLL_PROCESS_DETACH:
++            xuser_presence_stop();
+             if (msaAppId) free( msaAppId );
+             TlsFree( tlsIndex );
+             IXThreadingImpl_XTaskQueueSetCurrentProcessTaskQueue( x_threading_impl, NULL );
+@@ -225,6 +227,7 @@
+     HRESULT (WINAPI *callback)( void * );
+     void *context;
+     TRACE( "\n" );
++    xuser_presence_stop();
+     AcquireSRWLockShared( &shutdown_lock );
+     callback = shutdown_callback;
+     context = shutdown_context;
+--- a/dlls/xgameruntime/private.h
++++ b/dlls/xgameruntime/private.h
+@@ -77,6 +77,8 @@
+ extern char *packageFamilyName;
+ UINT64 xuser_get_xuid( XUserHandle user );
+ BOOL xuser_is_current_user( XUserHandle user );
++void xuser_presence_attach( void );
++void xuser_presence_stop( void );
+ HRESULT xuser_device_authorization( XUserHandle user, const char *relyingParty, char **auth );
+ HRESULT xuser_signed_request( XUserHandle user, const char *method, const char *url, const char *auth, const char *extraHeaders,
+                               const void *body, DWORD bodySize, DWORD *status, BYTE **buffer, SIZE_T *bufferSize );
+--- a/dlls/xgameruntime/xuser.c
++++ b/dlls/xgameruntime/xuser.c
+@@ -1160,6 +1160,8 @@
+       0, 0, { (DWORD_PTR)(__FILE__ ": signed_in_section") }
+ };
+ static CRITICAL_SECTION signed_in_section = { &signed_in_section_debug, -1, 0, 0, 0, 0 };
++
++static void presence_start( void );
+ 
+ static void set_signed_in_user( struct XUser *user )
+ {
+@@ -1168,6 +1170,7 @@
+     if (signed_in_user) IUser_Release( &signed_in_user->IUser_iface );
+     signed_in_user = user;
+     LeaveCriticalSection( &signed_in_section );
++    presence_start();
+ }
+ 
+ BOOL xuser_is_current_user( XUserHandle user )
+@@ -2505,6 +2508,7 @@
+ }
+ 
+ #include "xuser_device_events.h"
++#include "xuser_presence.h"
+ 
+ static BOOL audio_current_user(XUserLocalId *local)
+ {
+--- /dev/null
++++ b/dlls/xgameruntime/xuser_presence.h
+@@ -0,0 +1,149 @@
++/*
++ * Title presence heartbeat, as Gaming Services publishes it on Windows.
++ *
++ * While a signed-in title runs, post "active" for the current title every 30
++ * seconds with the title's own signed token. Xbox derives title history (last
++ * played) and time played from this presence; titles that never publish
++ * presence themselves otherwise leave no record at all. The service drops the
++ * presence on its own once the heartbeat stops, so exit needs no request.
++ *
++ * The heartbeat must never outlive the game: it stops when the runtime is
++ * uninitialized or unloaded, and when the thread that loaded the runtime (the
++ * game's main thread) ends, so it cannot keep an exiting process alive.
++ *
++ * Set MACXUS_TITLE_PRESENCE=0 to disable.
++ */
++
++#define PRESENCE_INTERVAL_MS 30000
++/* XSTS tokens last 16 hours; refresh well before, and after any failed post. */
++#define PRESENCE_AUTH_REUSE_MS (60 * 60 * 1000)
++
++static LONG presence_started;
++static HANDLE presence_stop_event, presence_main_thread;
++static WCHAR *presence_auth;
++static ULONGLONG presence_auth_time;
++
++void xuser_presence_attach( void )
++{
++    presence_stop_event = CreateEventW( NULL, TRUE, FALSE, NULL );
++    presence_main_thread = OpenThread( SYNCHRONIZE, FALSE, GetCurrentThreadId() );
++}
++
++void xuser_presence_stop( void )
++{
++    if (presence_stop_event) SetEvent( presence_stop_event );
++}
++
++static HRESULT presence_publish( struct XUser *user )
++{
++    static char body[] = "{\"state\":\"active\"}";
++    WCHAR urlW[160], signatureW[105] = {0}, *auth = NULL, *headers = NULL;
++    char urlA[160], *authA = NULL, signature[104];
++    UCHAR *buffer = NULL;
++    struct endpoint info;
++    SIZE_T size = 0;
++    int authLength;
++    HRESULT hr;
++
++    swprintf( urlW, ARRAY_SIZE(urlW), L"https://userpresence.xboxlive.com/users/xuid(%I64u)/devices/current/titles/current", user->xuid );
++    snprintf( urlA, sizeof(urlA), "https://userpresence.xboxlive.com/users/xuid(%llu)/devices/current/titles/current", (unsigned long long)user->xuid );
++
++    if (!presence_auth || GetTickCount64() - presence_auth_time > PRESENCE_AUTH_REUSE_MS)
++    {
++        WCHAR *fresh = NULL;
++        if (FAILED(hr = IUser_GetAuthorization( &user->IUser_iface, L"http://xboxlive.com", &fresh ))) goto done;
++        free( presence_auth );
++        presence_auth = fresh;
++        presence_auth_time = GetTickCount64();
++    }
++    auth = presence_auth;
++    if (FAILED(hr = IUser_GetEndpointInfo( &user->IUser_iface, urlA, &info ))) goto done;
++    if (info.policy)
++    {
++        if (!(authLength = WideCharToMultiByte( CP_UTF8, WC_ERR_INVALID_CHARS, auth, -1, NULL, 0, NULL, NULL )))
++        { hr = HRESULT_FROM_WIN32( GetLastError() ); goto done; }
++        if (!(authA = calloc( authLength, 1 ))) { hr = E_OUTOFMEMORY; goto done; }
++        if (!WideCharToMultiByte( CP_UTF8, WC_ERR_INVALID_CHARS, auth, -1, authA, authLength, NULL, NULL ))
++        { hr = HRESULT_FROM_WIN32( GetLastError() ); goto done; }
++        if (FAILED(hr = IUser_GetSignature( &user->IUser_iface, info.policy->version, "POST", urlA, authA,
++                strlen( body ), body, signature ))) goto done;
++        if (!MultiByteToWideChar( CP_UTF8, MB_ERR_INVALID_CHARS, signature, 104, signatureW, 104 ))
++        { hr = HRESULT_FROM_WIN32( GetLastError() ); goto done; }
++    }
++    if (!(headers = calloc( wcslen( auth ) + wcslen( signatureW ) + 128, sizeof(WCHAR) ))) { hr = E_OUTOFMEMORY; goto done; }
++    wcscpy( headers, L"Authorization: " );
++    wcscat( headers, auth );
++    wcscat( headers, L"\r\nx-xbl-contract-version: 3\r\nContent-Type: application/json\r\n" );
++    if (signatureW[0])
++    {
++        wcscat( headers, L"Signature: " );
++        wcscat( headers, signatureW );
++        wcscat( headers, L"\r\n" );
++    }
++    hr = http_request( L"POST", urlW, body, headers, ACCEPT_JSON, &buffer, &size );
++
++done:
++    /* Drop the cached token after a failure so the next post fetches a new one. */
++    if (FAILED(hr)) { free( presence_auth ); presence_auth = NULL; }
++    free( buffer );
++    free( headers );
++    free( authA );
++    return hr;
++}
++
++static DWORD WINAPI presence_thread( void *arg )
++{
++    HRESULT last = S_FALSE;
++
++    for (;;)
++    {
++        struct XUser *user = NULL;
++        HRESULT hr = S_FALSE;
++
++        EnterCriticalSection( &signed_in_section );
++        if (signed_in_user && signed_in_user->xuid && signed_in_user->titleToken)
++        {
++            user = signed_in_user;
++            IUser_AddRef( &user->IUser_iface );
++        }
++        LeaveCriticalSection( &signed_in_section );
++
++        if (user)
++        {
++            hr = presence_publish( user );
++            IUser_Release( &user->IUser_iface );
++            /* Report changes only: one line per state, not one every 30 s. */
++            if (hr != last)
++            {
++                if (SUCCEEDED(hr)) MESSAGE( "xgameruntime: title presence active.\n" );
++                else MESSAGE( "xgameruntime: title presence failed, hr %#lx.\n", hr );
++            }
++            last = hr;
++        }
++        {
++            HANDLE waits[2];
++            DWORD count = 0, result;
++            if (presence_stop_event) waits[count++] = presence_stop_event;
++            if (presence_main_thread) waits[count++] = presence_main_thread;
++            result = count ? WaitForMultipleObjects( count, waits, FALSE, PRESENCE_INTERVAL_MS ) : (Sleep( PRESENCE_INTERVAL_MS ), WAIT_TIMEOUT);
++            if (result != WAIT_TIMEOUT)
++            {
++                MESSAGE( "xgameruntime: title presence stopped (%s).\n",
++                         waits[result - WAIT_OBJECT_0] == presence_stop_event ? "runtime shutting down" : "the game's main thread ended" );
++                break;
++            }
++        }
++    }
++    return 0;
++}
++
++static void presence_start( void )
++{
++    const char *setting = getenv( "MACXUS_TITLE_PRESENCE" );
++    HANDLE thread;
++
++    if (setting && !strcmp( setting, "0" )) return;
++    if (InterlockedCompareExchange( &presence_started, 1, 0 )) return;
++    if ((thread = CreateThread( NULL, 0, presence_thread, NULL, 0, NULL ))) CloseHandle( thread );
++    else InterlockedExchange( &presence_started, 0 );
++}
