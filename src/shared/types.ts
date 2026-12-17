@@ -209,6 +209,8 @@ export interface MacEngineStatus {
   crossoverPreviewFexSupported?: boolean;
   crossoverPreviewFexVersion?: string;
   highballInstalled: boolean;
+  /** Installed, but without the optional DXMT/DXVK renderers: installing again adds them. */
+  highballRenderersMissing?: boolean;
   highballTag: string;
   installing: boolean;
   downloadedBytes?: number;

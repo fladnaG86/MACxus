@@ -19,7 +19,7 @@ import { run, spawnTracked } from './process.js';
 import { inspectGameDirectory, StateStore } from './store.js';
 import { RuntimeManager } from './runtime.js';
 import { prepareProtonRunner, syncPrefixUserLocale, syncUnrealCultureGameIni, type ProtonRunner } from './proton.js';
-import { highballEngineInstalled, HIGHBALL_ENGINE_TAG, installHighballEngine } from './highball-engine.js';
+import { highballEngineInstalled, highballRenderersMissing, HIGHBALL_ENGINE_TAG, installHighballEngine } from './highball-engine.js';
 import { prepareMacRunner } from './mac-engine.js';
 import { macRuntimeAvailable, runtimeDllDirectory, serviceSocketPathFits, syncMacDualSenseCompatibility } from './mac-launch.js';
 import { CatalogService } from './catalog.js';
@@ -245,7 +245,7 @@ async function refreshMacEngineDetection(): Promise<MacEngineStatus> {
   return macEngineStatus();
 }
 function macEngineStatus(): MacEngineStatus {
-  return { ...highballInstall, highballInstalled: Boolean(highballEngineInstalled(path.dirname(store.settings.runtimeRoot))), highballTag: HIGHBALL_ENGINE_TAG,
+  return { ...highballInstall, highballInstalled: Boolean(highballEngineInstalled(path.dirname(store.settings.runtimeRoot))), highballRenderersMissing: highballRenderersMissing(path.dirname(store.settings.runtimeRoot)), highballTag: HIGHBALL_ENGINE_TAG,
     crossoverInstalled: Boolean(detectedCrossOver.standard), crossoverVersion: detectedCrossOver.standard?.version,
     crossoverPreviewInstalled: Boolean(detectedCrossOver.preview), crossoverPreviewVersion: detectedCrossOver.preview?.version,
     crossoverPreviewFexSupported: Boolean(detectedCrossOver.fex), crossoverPreviewFexVersion: detectedCrossOver.fex?.version };

@@ -18,7 +18,10 @@ Cells show every reported outcome for that layer; conflicting reports stay visib
 | Game | Highball | CrossOver | Preview Rosetta | Preview ARM64/FEX | Layer not reported |
 | --- | --- | --- | --- | --- | --- |
 | [007 First Light](compatibility/games/007-first-light.md#english) | — | — | [✅ Works (offline)](compatibility/games/007-first-light.md#en-bond-preview-rosetta-m5max) | [❌ Fails](compatibility/games/007-first-light.md#en-bond-preview-arm-launch) | — |
+| [Age of Empires III: Definitive Edition](compatibility/games/age-of-empires-iii-definitive-edition.md#english) | [⚠️ Works with limits (2)](compatibility/games/age-of-empires-iii-definitive-edition.md#english) | — | — | — | — |
 | [Call of Duty (title/build not specified)](compatibility/games/call-of-duty.md#english) | — | — | — | — | [⛔ Blocked](compatibility/games/call-of-duty.md#en-call-of-duty-ricochet-limitation) |
+| [Darksiders Genesis](compatibility/games/darksiders-genesis.md#english) | [✅ Works (reported) (2)](compatibility/games/darksiders-genesis.md#english)<br>[❌ Fails](compatibility/games/darksiders-genesis.md#en-darksiders-genesis-highball-gptk-dxvk-m1pro) | — | — | — | — |
+| [DEATH STRANDING DIRECTOR'S CUT](compatibility/games/death-stranding-directors-cut.md#english) | [✅ Works (reported)](compatibility/games/death-stranding-directors-cut.md#en-death-stranding-directors-cut-highball-gptk-d3dmetal-m1pro) | — | — | — | — |
 | [Deep Rock Galactic](compatibility/games/deep-rock-galactic.md#english) | [✅ Works (reported)](compatibility/games/deep-rock-galactic.md#en-deep-rock-galactic-highball-m1max) | [✅ Works (reported)](compatibility/games/deep-rock-galactic.md#en-deep-rock-galactic-crossover-m1max) | — | — | — |
 | [Dice a Million](compatibility/games/dice-a-million.md#english) | [✅ Works (reported)](compatibility/games/dice-a-million.md#en-dice-a-million-highball-m1max) | — | — | — | — |
 | [Forza Horizon 5](compatibility/games/forza-horizon-5.md#english) | [⚠️ Works with limits](compatibility/games/forza-horizon-5.md#en-forza-horizon-5-highball-m1max-mac12) | — | — | — | — |
@@ -29,8 +32,10 @@ Cells show every reported outcome for that layer; conflicting reports stay visib
 | [MARVEL Cosmic Invasion](compatibility/games/marvel-cosmic-invasion.md#english) | [✅ Works (reported)](compatibility/games/marvel-cosmic-invasion.md#en-marvel-cosmic-invasion-highball-m1max) | — | — | — | — |
 | [Microsoft Flight Simulator 2024](compatibility/games/microsoft-flight-simulator-2024.md#english) | [❌ Fails](compatibility/games/microsoft-flight-simulator-2024.md#en-msfs-2024-highball-m3pro) | — | — | — | — |
 | [Minecraft Dungeons II](compatibility/games/minecraft-dungeons-ii.md#english) | [✅ Works (reported)](compatibility/games/minecraft-dungeons-ii.md#en-minecraft-dungeons-ii-highball-m1max) | — | — | — | — |
+| [Mortal Kombat™ 1](compatibility/games/mortal-kombat-1.md#english) | [✅ Works (reported)](compatibility/games/mortal-kombat-1.md#en-mortal-kombat-1-highball-gptk-d3dmetal-m1pro) | — | — | — | — |
 | [Nine Sols](compatibility/games/nine-sols.md#english) | — | [✅ Works (reported)](compatibility/games/nine-sols.md#en-nine-sols-crossover-m4pro) | — | — | — |
 | [Super Meat Boy 3D](compatibility/games/super-meat-boy-3d.md#english) | [✅ Works (reported)](compatibility/games/super-meat-boy-3d.md#en-super-meat-boy-3d-highball-m1max) | — | — | — | — |
+| [This War of Mine: Final Cut](compatibility/games/this-war-of-mine-final-cut.md#english) | [✅ Works (reported) (2)](compatibility/games/this-war-of-mine-final-cut.md#english)<br>[⚠️ Works with limits](compatibility/games/this-war-of-mine-final-cut.md#en-this-war-of-mine-final-cut-highball-gptk-dxvk-m1pro) | — | — | — | — |
 | [TUNIC](compatibility/games/tunic.md#english) | — | [✅ Works (reported)](compatibility/games/tunic.md#en-tunic-crossover-m1max) | — | — | — |
 | [Vampire Survivors](compatibility/games/vampire-survivors.md#english) | [✅ Works (reported)](compatibility/games/vampire-survivors.md#en-vampire-survivors-highball-m1max) | — | — | — | — |
 | [Warhammer 40,000: Space Marine 2](compatibility/games/space-marine-2.md#english) | [✅ Works (offline)](compatibility/games/space-marine-2.md#en-space-marine-2-highball-m1max) | — | — | — | — |
@@ -56,7 +61,10 @@ Le celle mostrano tutti gli esiti riportati per quel motore; i risultati discord
 | Gioco | Highball | CrossOver | Preview Rosetta | Preview ARM64/FEX | Motore non riportato |
 | --- | --- | --- | --- | --- | --- |
 | [007 First Light](compatibility/games/007-first-light.md#italiano) | — | — | [✅ Funziona (offline)](compatibility/games/007-first-light.md#it-bond-preview-rosetta-m5max) | [❌ Non funziona](compatibility/games/007-first-light.md#it-bond-preview-arm-launch) | — |
+| [Age of Empires III: Definitive Edition](compatibility/games/age-of-empires-iii-definitive-edition.md#italiano) | [⚠️ Funziona con limiti (2)](compatibility/games/age-of-empires-iii-definitive-edition.md#italiano) | — | — | — | — |
 | [Call of Duty (title/build not specified)](compatibility/games/call-of-duty.md#italiano) | — | — | — | — | [⛔ Bloccato](compatibility/games/call-of-duty.md#it-call-of-duty-ricochet-limitation) |
+| [Darksiders Genesis](compatibility/games/darksiders-genesis.md#italiano) | [✅ Funziona (segnalato) (2)](compatibility/games/darksiders-genesis.md#italiano)<br>[❌ Non funziona](compatibility/games/darksiders-genesis.md#it-darksiders-genesis-highball-gptk-dxvk-m1pro) | — | — | — | — |
+| [DEATH STRANDING DIRECTOR'S CUT](compatibility/games/death-stranding-directors-cut.md#italiano) | [✅ Funziona (segnalato)](compatibility/games/death-stranding-directors-cut.md#it-death-stranding-directors-cut-highball-gptk-d3dmetal-m1pro) | — | — | — | — |
 | [Deep Rock Galactic](compatibility/games/deep-rock-galactic.md#italiano) | [✅ Funziona (segnalato)](compatibility/games/deep-rock-galactic.md#it-deep-rock-galactic-highball-m1max) | [✅ Funziona (segnalato)](compatibility/games/deep-rock-galactic.md#it-deep-rock-galactic-crossover-m1max) | — | — | — |
 | [Dice a Million](compatibility/games/dice-a-million.md#italiano) | [✅ Funziona (segnalato)](compatibility/games/dice-a-million.md#it-dice-a-million-highball-m1max) | — | — | — | — |
 | [Forza Horizon 5](compatibility/games/forza-horizon-5.md#italiano) | [⚠️ Funziona con limiti](compatibility/games/forza-horizon-5.md#it-forza-horizon-5-highball-m1max-mac12) | — | — | — | — |
@@ -67,8 +75,10 @@ Le celle mostrano tutti gli esiti riportati per quel motore; i risultati discord
 | [MARVEL Cosmic Invasion](compatibility/games/marvel-cosmic-invasion.md#italiano) | [✅ Funziona (segnalato)](compatibility/games/marvel-cosmic-invasion.md#it-marvel-cosmic-invasion-highball-m1max) | — | — | — | — |
 | [Microsoft Flight Simulator 2024](compatibility/games/microsoft-flight-simulator-2024.md#italiano) | [❌ Non funziona](compatibility/games/microsoft-flight-simulator-2024.md#it-msfs-2024-highball-m3pro) | — | — | — | — |
 | [Minecraft Dungeons II](compatibility/games/minecraft-dungeons-ii.md#italiano) | [✅ Funziona (segnalato)](compatibility/games/minecraft-dungeons-ii.md#it-minecraft-dungeons-ii-highball-m1max) | — | — | — | — |
+| [Mortal Kombat™ 1](compatibility/games/mortal-kombat-1.md#italiano) | [✅ Funziona (segnalato)](compatibility/games/mortal-kombat-1.md#it-mortal-kombat-1-highball-gptk-d3dmetal-m1pro) | — | — | — | — |
 | [Nine Sols](compatibility/games/nine-sols.md#italiano) | — | [✅ Funziona (segnalato)](compatibility/games/nine-sols.md#it-nine-sols-crossover-m4pro) | — | — | — |
 | [Super Meat Boy 3D](compatibility/games/super-meat-boy-3d.md#italiano) | [✅ Funziona (segnalato)](compatibility/games/super-meat-boy-3d.md#it-super-meat-boy-3d-highball-m1max) | — | — | — | — |
+| [This War of Mine: Final Cut](compatibility/games/this-war-of-mine-final-cut.md#italiano) | [✅ Funziona (segnalato) (2)](compatibility/games/this-war-of-mine-final-cut.md#italiano)<br>[⚠️ Funziona con limiti](compatibility/games/this-war-of-mine-final-cut.md#it-this-war-of-mine-final-cut-highball-gptk-dxvk-m1pro) | — | — | — | — |
 | [TUNIC](compatibility/games/tunic.md#italiano) | — | [✅ Funziona (segnalato)](compatibility/games/tunic.md#it-tunic-crossover-m1max) | — | — | — |
 | [Vampire Survivors](compatibility/games/vampire-survivors.md#italiano) | [✅ Funziona (segnalato)](compatibility/games/vampire-survivors.md#it-vampire-survivors-highball-m1max) | — | — | — | — |
 | [Warhammer 40,000: Space Marine 2](compatibility/games/space-marine-2.md#italiano) | [✅ Funziona (offline)](compatibility/games/space-marine-2.md#it-space-marine-2-highball-m1max) | — | — | — | — |

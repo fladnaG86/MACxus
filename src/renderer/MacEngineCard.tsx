@@ -59,6 +59,7 @@ export function MacEngineCard({ engine, status }: { engine?: MacEngine; status?:
     {installing ? <><p className="runtime-phase">{localize(status?.phase) || t("Installing the Highball engine…")}{status?.totalBytes ? t(" {value0} of {value1}", { value0: mb(status.downloadedBytes ?? 0), value1: mb(status.totalBytes) }) : ''}</p><div className="progress-track"><i style={{ width: `${percent}%` }} /></div></> : null}
     {!installing && status?.phase && !shownError ? <p className="runtime-phase">{localize(status.phase)}</p> : null}
     {shownError ? <div className="alert amber" role="alert"><CircleAlert /><span>{localize(shownError)}</span></div> : null}
-    {!status?.highballInstalled ? <div className="button-row end"><button className="primary" disabled={Boolean(busy) || installing} onClick={() => void install()}>{busy === 'install' || installing ? <LoaderCircle className="spin" /> : <ArrowDownToLine />}{t("Install Highball engine")}</button></div> : null}
+    {status?.highballRenderersMissing ? <p className="fine-print">{t("Optional renderers (DXMT, DXVK) are not installed yet. Choose one per game with CX_GRAPHICS_BACKEND=dxmt or =dxvk in its launch options.")}</p> : null}
+    {!status?.highballInstalled || status.highballRenderersMissing ? <div className="button-row end"><button className="primary" disabled={Boolean(busy) || installing} onClick={() => void install()}>{busy === 'install' || installing ? <LoaderCircle className="spin" /> : <ArrowDownToLine />}{status?.highballInstalled ? t("Add Highball renderers") : t("Install Highball engine")}</button></div> : null}
   </section>;
 }
