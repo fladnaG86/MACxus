@@ -64,7 +64,7 @@ The heartbeat stops with the runtime or the game main thread, and reuses its XST
  {
 --- /dev/null
 +++ b/dlls/xgameruntime/xuser_presence.h
-@@ -0,0 +1,149 @@
+@@ -0,0 +1,166 @@
 +/*
 + * Title presence heartbeat, as Gaming Services publishes it on Windows.
 + *
@@ -85,10 +85,12 @@ The heartbeat stops with the runtime or the game main thread, and reuses its XST
 +/* XSTS tokens last 16 hours; refresh well before, and after any failed post. */
 +#define PRESENCE_AUTH_REUSE_MS (60 * 60 * 1000)
 +
++/* Only the presence thread reads or writes the token cache. */
 +static LONG presence_started;
 +static HANDLE presence_stop_event, presence_main_thread;
 +static WCHAR *presence_auth;
 +static ULONGLONG presence_auth_time;
++static UINT64 presence_auth_xuid;
 +
 +void xuser_presence_attach( void )
 +{
@@ -115,13 +117,14 @@ The heartbeat stops with the runtime or the game main thread, and reuses its XST
 +    swprintf( urlW, ARRAY_SIZE(urlW), L"https://userpresence.xboxlive.com/users/xuid(%I64u)/devices/current/titles/current", user->xuid );
 +    snprintf( urlA, sizeof(urlA), "https://userpresence.xboxlive.com/users/xuid(%llu)/devices/current/titles/current", (unsigned long long)user->xuid );
 +
-+    if (!presence_auth || GetTickCount64() - presence_auth_time > PRESENCE_AUTH_REUSE_MS)
++    if (!presence_auth || presence_auth_xuid != user->xuid || GetTickCount64() - presence_auth_time > PRESENCE_AUTH_REUSE_MS)
 +    {
 +        WCHAR *fresh = NULL;
 +        if (FAILED(hr = IUser_GetAuthorization( &user->IUser_iface, L"http://xboxlive.com", &fresh ))) goto done;
 +        free( presence_auth );
 +        presence_auth = fresh;
 +        presence_auth_time = GetTickCount64();
++        presence_auth_xuid = user->xuid;
 +    }
 +    auth = presence_auth;
 +    if (FAILED(hr = IUser_GetEndpointInfo( &user->IUser_iface, urlA, &info ))) goto done;
@@ -193,7 +196,12 @@ The heartbeat stops with the runtime or the game main thread, and reuses its XST
 +            if (presence_stop_event) waits[count++] = presence_stop_event;
 +            if (presence_main_thread) waits[count++] = presence_main_thread;
 +            result = count ? WaitForMultipleObjects( count, waits, FALSE, PRESENCE_INTERVAL_MS ) : (Sleep( PRESENCE_INTERVAL_MS ), WAIT_TIMEOUT);
-+            if (result != WAIT_TIMEOUT)
++            if (result == WAIT_FAILED || result >= WAIT_OBJECT_0 + count)
++            {
++                if (result == WAIT_TIMEOUT) continue;
++                MESSAGE( "xgameruntime: title presence stopped (wait failed, error %lu).\n", GetLastError() );
++                break;
++            }
 +            {
 +                MESSAGE( "xgameruntime: title presence stopped (%s).\n",
 +                         waits[result - WAIT_OBJECT_0] == presence_stop_event ? "runtime shutting down" : "the game's main thread ended" );
@@ -201,6 +209,8 @@ The heartbeat stops with the runtime or the game main thread, and reuses its XST
 +            }
 +        }
 +    }
++    /* Allow a later sign-in, after a runtime re-initialization, to start again. */
++    InterlockedExchange( &presence_started, 0 );
 +    return 0;
 +}
 +
@@ -209,8 +219,15 @@ The heartbeat stops with the runtime or the game main thread, and reuses its XST
 +    const char *setting = getenv( "MACXUS_TITLE_PRESENCE" );
 +    HANDLE thread;
 +
++    HMODULE self;
++
 +    if (setting && !strcmp( setting, "0" )) return;
 +    if (InterlockedCompareExchange( &presence_started, 1, 0 )) return;
++    /* The thread may be mid-request when a title unloads the runtime: keep the
++     * DLL mapped for the rest of the process so it never runs unmapped code. */
++    GetModuleHandleExW( GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_PIN,
++                        (const WCHAR *)presence_thread, &self );
++    if (presence_stop_event) ResetEvent( presence_stop_event );
 +    if ((thread = CreateThread( NULL, 0, presence_thread, NULL, 0, NULL ))) CloseHandle( thread );
 +    else InterlockedExchange( &presence_started, 0 );
 +}
