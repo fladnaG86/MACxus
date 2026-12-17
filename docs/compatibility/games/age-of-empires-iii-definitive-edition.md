@@ -54,7 +54,8 @@ Controller tests: **not reported**.
 
 **Evidence**
 
-- [Community report 1](<https://github.com/fladnaG86/MACxus/issues/32>)
+- [Community report 1](<https://github.com/fladnaG86/MACxus/issues/48>)
+- [Community report 2](<https://github.com/fladnaG86/MACxus/issues/32>)
 
 Report ID: `age-of-empires-iii-de-highball-gptk-d3dmetal-m1pro`
 
@@ -94,7 +95,8 @@ Controller tests: **not reported**.
 
 **Evidence**
 
-- [Community report 1](<https://github.com/fladnaG86/MACxus/issues/32>)
+- [Community report 1](<https://github.com/fladnaG86/MACxus/issues/49>)
+- [Community report 2](<https://github.com/fladnaG86/MACxus/issues/32>)
 
 Report ID: `age-of-empires-iii-de-highball-gptk-dxmt-m1pro`
 
@@ -147,7 +149,8 @@ Prove controller: **non riportate**.
 
 **Fonti**
 
-- [Resoconto community 1](<https://github.com/fladnaG86/MACxus/issues/32>)
+- [Resoconto community 1](<https://github.com/fladnaG86/MACxus/issues/48>)
+- [Resoconto community 2](<https://github.com/fladnaG86/MACxus/issues/32>)
 
 Report ID: `age-of-empires-iii-de-highball-gptk-d3dmetal-m1pro`
 
@@ -187,7 +190,8 @@ Prove controller: **non riportate**.
 
 **Fonti**
 
-- [Resoconto community 1](<https://github.com/fladnaG86/MACxus/issues/32>)
+- [Resoconto community 1](<https://github.com/fladnaG86/MACxus/issues/49>)
+- [Resoconto community 2](<https://github.com/fladnaG86/MACxus/issues/32>)
 
 Report ID: `age-of-empires-iii-de-highball-gptk-dxmt-m1pro`
 

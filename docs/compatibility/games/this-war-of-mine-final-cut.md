@@ -50,7 +50,8 @@ Controller tests: **not reported**.
 
 **Evidence**
 
-- [Community report 1](<https://github.com/fladnaG86/MACxus/issues/32>)
+- [Community report 1](<https://github.com/fladnaG86/MACxus/issues/42>)
+- [Community report 2](<https://github.com/fladnaG86/MACxus/issues/32>)
 
 Report ID: `this-war-of-mine-final-cut-highball-gptk-d3dmetal-m1pro`
 
@@ -90,7 +91,8 @@ Controller tests: **not reported**.
 
 **Evidence**
 
-- [Community report 1](<https://github.com/fladnaG86/MACxus/issues/32>)
+- [Community report 1](<https://github.com/fladnaG86/MACxus/issues/43>)
+- [Community report 2](<https://github.com/fladnaG86/MACxus/issues/32>)
 
 Report ID: `this-war-of-mine-final-cut-highball-gptk-dxmt-m1pro`
 
@@ -130,7 +132,8 @@ Controller tests: **not reported**.
 
 **Evidence**
 
-- [Community report 1](<https://github.com/fladnaG86/MACxus/issues/32>)
+- [Community report 1](<https://github.com/fladnaG86/MACxus/issues/44>)
+- [Community report 2](<https://github.com/fladnaG86/MACxus/issues/32>)
 
 Report ID: `this-war-of-mine-final-cut-highball-gptk-dxvk-m1pro`
 
@@ -179,7 +182,8 @@ Prove controller: **non riportate**.
 
 **Fonti**
 
-- [Resoconto community 1](<https://github.com/fladnaG86/MACxus/issues/32>)
+- [Resoconto community 1](<https://github.com/fladnaG86/MACxus/issues/42>)
+- [Resoconto community 2](<https://github.com/fladnaG86/MACxus/issues/32>)
 
 Report ID: `this-war-of-mine-final-cut-highball-gptk-d3dmetal-m1pro`
 
@@ -219,7 +223,8 @@ Prove controller: **non riportate**.
 
 **Fonti**
 
-- [Resoconto community 1](<https://github.com/fladnaG86/MACxus/issues/32>)
+- [Resoconto community 1](<https://github.com/fladnaG86/MACxus/issues/43>)
+- [Resoconto community 2](<https://github.com/fladnaG86/MACxus/issues/32>)
 
 Report ID: `this-war-of-mine-final-cut-highball-gptk-dxmt-m1pro`
 
@@ -259,7 +264,8 @@ Prove controller: **non riportate**.
 
 **Fonti**
 
-- [Resoconto community 1](<https://github.com/fladnaG86/MACxus/issues/32>)
+- [Resoconto community 1](<https://github.com/fladnaG86/MACxus/issues/44>)
+- [Resoconto community 2](<https://github.com/fladnaG86/MACxus/issues/32>)
 
 Report ID: `this-war-of-mine-final-cut-highball-gptk-dxvk-m1pro`
 

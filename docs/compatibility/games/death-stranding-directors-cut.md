@@ -52,7 +52,8 @@ Controller tests: **not reported**.
 
 **Evidence**
 
-- [Community report 1](<https://github.com/fladnaG86/MACxus/issues/32>)
+- [Community report 1](<https://github.com/fladnaG86/MACxus/issues/50>)
+- [Community report 2](<https://github.com/fladnaG86/MACxus/issues/32>)
 
 Report ID: `death-stranding-directors-cut-highball-gptk-d3dmetal-m1pro`
 
@@ -103,7 +104,8 @@ Prove controller: **non riportate**.
 
 **Fonti**
 
-- [Resoconto community 1](<https://github.com/fladnaG86/MACxus/issues/32>)
+- [Resoconto community 1](<https://github.com/fladnaG86/MACxus/issues/50>)
+- [Resoconto community 2](<https://github.com/fladnaG86/MACxus/issues/32>)
 
 Report ID: `death-stranding-directors-cut-highball-gptk-d3dmetal-m1pro`
 

@@ -56,7 +56,8 @@ Steady 60 FPS with the 60 FPS cap and VSync on, about 11 ms of GPU time per fram
 
 **Evidence**
 
-- [Community report 1](<https://github.com/fladnaG86/MACxus/issues/32>)
+- [Community report 1](<https://github.com/fladnaG86/MACxus/issues/45>)
+- [Community report 2](<https://github.com/fladnaG86/MACxus/issues/32>)
 
 Report ID: `darksiders-genesis-highball-gptk-d3dmetal-m1pro`
 
@@ -97,7 +98,8 @@ Controller tests: **not reported**.
 
 **Evidence**
 
-- [Community report 1](<https://github.com/fladnaG86/MACxus/issues/32>)
+- [Community report 1](<https://github.com/fladnaG86/MACxus/issues/46>)
+- [Community report 2](<https://github.com/fladnaG86/MACxus/issues/32>)
 
 Report ID: `darksiders-genesis-highball-gptk-dxmt-m1pro`
 
@@ -138,7 +140,8 @@ Controller tests: **not reported**.
 
 **Evidence**
 
-- [Community report 1](<https://github.com/fladnaG86/MACxus/issues/32>)
+- [Community report 1](<https://github.com/fladnaG86/MACxus/issues/47>)
+- [Community report 2](<https://github.com/fladnaG86/MACxus/issues/32>)
 
 Report ID: `darksiders-genesis-highball-gptk-dxvk-m1pro`
 
@@ -193,7 +196,8 @@ Confronta le singole configurazioni provate. Nessun resoconto annulla gli altri 
 
 **Fonti**
 
-- [Resoconto community 1](<https://github.com/fladnaG86/MACxus/issues/32>)
+- [Resoconto community 1](<https://github.com/fladnaG86/MACxus/issues/45>)
+- [Resoconto community 2](<https://github.com/fladnaG86/MACxus/issues/32>)
 
 Report ID: `darksiders-genesis-highball-gptk-d3dmetal-m1pro`
 
@@ -234,7 +238,8 @@ Prove controller: **non riportate**.
 
 **Fonti**
 
-- [Resoconto community 1](<https://github.com/fladnaG86/MACxus/issues/32>)
+- [Resoconto community 1](<https://github.com/fladnaG86/MACxus/issues/46>)
+- [Resoconto community 2](<https://github.com/fladnaG86/MACxus/issues/32>)
 
 Report ID: `darksiders-genesis-highball-gptk-dxmt-m1pro`
 
@@ -275,7 +280,8 @@ Prove controller: **non riportate**.
 
 **Fonti**
 
-- [Resoconto community 1](<https://github.com/fladnaG86/MACxus/issues/32>)
+- [Resoconto community 1](<https://github.com/fladnaG86/MACxus/issues/47>)
+- [Resoconto community 2](<https://github.com/fladnaG86/MACxus/issues/32>)
 
 Report ID: `darksiders-genesis-highball-gptk-dxvk-m1pro`
 

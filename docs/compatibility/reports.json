@@ -1153,6 +1153,10 @@
           "sources": [
             {
               "kind": "community",
+              "url": "https://github.com/fladnaG86/MACxus/issues/42"
+            },
+            {
+              "kind": "community",
               "url": "https://github.com/fladnaG86/MACxus/issues/32"
             }
           ]
@@ -1204,6 +1208,10 @@
           "sources": [
             {
               "kind": "community",
+              "url": "https://github.com/fladnaG86/MACxus/issues/43"
+            },
+            {
+              "kind": "community",
               "url": "https://github.com/fladnaG86/MACxus/issues/32"
             }
           ]
@@ -1253,6 +1261,10 @@
             "it": "Funziona a 120 FPS (limite del display) alle impostazioni massime, circa 7,1 ms di GPU per frame, ma al primo avvio scatta ed è il meno stabile dei tre renderer, mentre DXVK costruisce la propria cache di stato."
           },
           "sources": [
+            {
+              "kind": "community",
+              "url": "https://github.com/fladnaG86/MACxus/issues/44"
+            },
             {
               "kind": "community",
               "url": "https://github.com/fladnaG86/MACxus/issues/32"
@@ -1333,6 +1345,10 @@
           "sources": [
             {
               "kind": "community",
+              "url": "https://github.com/fladnaG86/MACxus/issues/45"
+            },
+            {
+              "kind": "community",
               "url": "https://github.com/fladnaG86/MACxus/issues/32"
             }
           ]
@@ -1387,6 +1403,10 @@
           "sources": [
             {
               "kind": "community",
+              "url": "https://github.com/fladnaG86/MACxus/issues/46"
+            },
+            {
+              "kind": "community",
               "url": "https://github.com/fladnaG86/MACxus/issues/32"
             }
           ]
@@ -1439,6 +1459,10 @@
             "it": "Si avvia e crea un dispositivo Direct3D 11 sull'M1 Pro tramite MoltenVK, ma non è giocabile: 15–24 FPS con frame da 41–66 ms, e il livello quasi non viene disegnato (compaiono solo l'HUD e gli effetti del personaggio). Nessun errore DXVK o MoltenVK nel log. Causa probabile: la versione async salta gli oggetti i cui shader non sono ancora compilati mentre costruisce una nuova cache di stato. Non ritentato; usare D3DMetal o DXMT."
           },
           "sources": [
+            {
+              "kind": "community",
+              "url": "https://github.com/fladnaG86/MACxus/issues/47"
+            },
             {
               "kind": "community",
               "url": "https://github.com/fladnaG86/MACxus/issues/32"
@@ -1517,6 +1541,10 @@
           "sources": [
             {
               "kind": "community",
+              "url": "https://github.com/fladnaG86/MACxus/issues/48"
+            },
+            {
+              "kind": "community",
               "url": "https://github.com/fladnaG86/MACxus/issues/32"
             }
           ]
@@ -1565,6 +1593,10 @@
             "it": "Si avvia, ma le etichette di testo dei menu sono visualizzate male e il ritmo dei frame è peggiore che con D3DMetal. Provato con l'archivio sonoro standard, con lo stesso loop audio di D3DMetal. Usare D3DMetal (predefinito)."
           },
           "sources": [
+            {
+              "kind": "community",
+              "url": "https://github.com/fladnaG86/MACxus/issues/49"
+            },
             {
               "kind": "community",
               "url": "https://github.com/fladnaG86/MACxus/issues/32"
@@ -1635,6 +1667,10 @@
             "it": "Direct3D 12 su D3DMetal. Limitato dalla GPU alle impostazioni massime: 1600×900 nativo circa 48 FPS (20,5 ms di GPU); DLSS Qualità tramite MetalFX 1067×600 → 1600×900 circa 58 FPS (17,0 ms); con la modalità Retina, DLSS al rapporto Prestazioni 1280×720 → 2560×1440 circa 47 FPS (21,2 ms). Nessun errore nei log."
           },
           "sources": [
+            {
+              "kind": "community",
+              "url": "https://github.com/fladnaG86/MACxus/issues/50"
+            },
             {
               "kind": "community",
               "url": "https://github.com/fladnaG86/MACxus/issues/32"
@@ -1710,6 +1746,10 @@
             "it": "Direct3D 12 (Unreal Engine 4) su D3DMetal. Benchmark interno a 1728×1117, mediane: Basso nativo 48 FPS; Medio nativo 43; Alto nativo 39; Alto FSR 3 Qualità 45; Medio FSR 3 Qualità 48; Medio FSR 3 Bilanciato 51; le impostazioni consigliate sotto 52 (5% dei secondi più lenti 48). Provati tutorial e incontri; lottatori DLC posseduti selezionabili."
           },
           "sources": [
+            {
+              "kind": "community",
+              "url": "https://github.com/fladnaG86/MACxus/issues/51"
+            },
             {
               "kind": "community",
               "url": "https://github.com/fladnaG86/MACxus/issues/32"
