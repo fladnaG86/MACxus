@@ -379,25 +379,164 @@ macOS: owned add-ons, DLC packages and mounts for XStore/XPackage.
  };
  
  static BOOL store_catalog_lookup( const char *id, XStoreProductKind *kind, char *title, SIZE_T title_size )
-@@ -205,7 +308,16 @@
+@@ -136,49 +239,118 @@
+     return found;
+ }
+ 
+-static struct entitled_snapshot *store_products_snapshot( const struct store_products_query *query )
++/* Fills an unowned catalog entry for a requested id, or returns FALSE when the
++ * id is not in the launcher's catalog or not of a requested kind. */
++static BOOL store_catalog_product( const char *id, XStoreProductKind kinds, XStoreProduct *product )
+ {
+-    struct entitled_snapshot *snapshot;
+     XStoreProductKind kind;
+     char title[256];
+-    SIZE_T i;
+ 
++    if (!store_catalog_lookup( id, &kind, title, sizeof(title) ) || !(kind & kinds))
++    {
++        TRACE( "  %s not in catalog, skipped.\n", debugstr_a( id ) );
++        return FALSE;
++    }
++    product->storeId = strdup( id );
++    product->title = strdup( title );
++    product->description = strdup( "" );
++    product->language = strdup( "" );
++    product->inAppOfferToken = strdup( "" );
++    product->productKind = kind;
++    product->hasDigitalDownload = TRUE;
++    product->isInUserCollection = FALSE;
++    if ((product->skus = calloc( 1, sizeof(*product->skus) )))
++    {
++        product->skusCount = 1;
++        product->skus[0].skuId = strdup( "0010" );
++        product->skus[0].title = strdup( title );
++        product->skus[0].description = strdup( "" );
++        product->skus[0].language = strdup( "" );
++    }
++    TRACE( "  %s kind %#x %s, not owned.\n", debugstr_a( id ), kind, debugstr_a( title ) );
++    return TRUE;
++}
++
++static char *store_strdup( const char *value )
++{
++    return value ? strdup( value ) : NULL;
++}
++
++/* Copies an owned product into a result snapshot. Only the fields that
++ * entitled_snapshot_release frees are duplicated; the other pointers (link
++ * URI, collection strings) stay shared with the owned cache, which is held for
++ * the whole process. */
++static BOOL store_owned_product_copy( XStoreProduct *dst, const XStoreProduct *src )
++{
++    UINT32 k;
++
++    *dst = *src;
++    dst->storeId = store_strdup( src->storeId );
++    dst->title = store_strdup( src->title );
++    dst->description = store_strdup( src->description );
++    dst->language = store_strdup( src->language );
++    dst->inAppOfferToken = store_strdup( src->inAppOfferToken );
++    dst->skus = NULL;
++    dst->skusCount = 0;
++    if (!src->skusCount) return TRUE;
++    if (!(dst->skus = calloc( src->skusCount, sizeof(*dst->skus) ))) return FALSE;
++    for (k = 0; k < src->skusCount; k++)
++    {
++        dst->skus[k] = src->skus[k];
++        dst->skus[k].skuId = store_strdup( src->skus[k].skuId );
++        dst->skus[k].title = store_strdup( src->skus[k].title );
++        dst->skus[k].description = store_strdup( src->skus[k].description );
++        dst->skus[k].language = store_strdup( src->skus[k].language );
++        dst->skusCount++;
++    }
++    return TRUE;
++}
++
++/* Answers exactly what the title asked for: each requested id that the owned
++ * receipt covers comes from it, the rest from the catalog as unowned offers;
++ * without ids, every owned product of a requested kind. */
++static struct entitled_snapshot *store_products_snapshot( const struct store_products_query *query )
++{
++    const struct entitled_snapshot *owned = query->owned;
++    struct entitled_snapshot *snapshot;
++    SIZE_T i, capacity = query->count ? query->count : (owned ? owned->count : 0);
++    UINT32 n;
++
+     if (!(snapshot = calloc( 1, sizeof(*snapshot) ))) return NULL;
+     snapshot->refs = 1;
+-    snapshot->valid_until = ~(UINT64)0;
+-    if (query && query->count && !(snapshot->products = calloc( query->count, sizeof(*snapshot->products) )))
++    snapshot->valid_until = owned ? (UINT64)time( NULL ) + 60 : ~(UINT64)0;
++    if (capacity && !(snapshot->products = calloc( capacity, sizeof(*snapshot->products) )))
+     {
+         free( snapshot );
+         return NULL;
+     }
+-    for (i = 0; query && i < query->count; i++)
++    if (!query->count)
+     {
+-        XStoreProduct *product = &snapshot->products[snapshot->count];
+-        if (!store_catalog_lookup( query->ids[i], &kind, title, sizeof(title) ) || !(kind & query->kinds))
++        for (n = 0; owned && n < owned->count; n++)
+         {
+-            TRACE( "  %s not in catalog, skipped.\n", debugstr_a( query->ids[i] ) );
+-            continue;
++            if (!(owned->products[n].productKind & query->kinds)) continue;
++            if (!store_owned_product_copy( &snapshot->products[snapshot->count++], &owned->products[n] )) goto oom;
+         }
+-        product->storeId = strdup( query->ids[i] );
+-        product->title = strdup( title );
+-        product->description = strdup( "" );
+-        product->language = strdup( "" );
+-        product->inAppOfferToken = strdup( "" );
+-        product->productKind = kind;
+-        product->hasDigitalDownload = TRUE;
+-        product->isInUserCollection = FALSE;
+-        if ((product->skus = calloc( 1, sizeof(*product->skus) )))
++        return snapshot;
++    }
++    for (i = 0; i < query->count; i++)
++    {
++        const XStoreProduct *match = NULL;
++        for (n = 0; owned && n < owned->count && !match; n++)
++            if (owned->products[n].storeId && !strcmp( owned->products[n].storeId, query->ids[i] )) match = &owned->products[n];
++        if (match)
+         {
+-            product->skusCount = 1;
+-            product->skus[0].skuId = strdup( "0010" );
+-            product->skus[0].title = strdup( title );
+-            product->skus[0].description = strdup( "" );
+-            product->skus[0].language = strdup( "" );
++            if (!(match->productKind & query->kinds)) continue;
++            TRACE( "  %s owned.\n", debugstr_a( query->ids[i] ) );
++            if (!store_owned_product_copy( &snapshot->products[snapshot->count++], match )) goto oom;
+         }
+-        TRACE( "  %s kind %#x %s, not owned.\n", debugstr_a( product->storeId ), kind, debugstr_a( title ) );
+-        snapshot->count++;
++        else if (store_catalog_product( query->ids[i], query->kinds, &snapshot->products[snapshot->count] )) snapshot->count++;
+     }
+     return snapshot;
++
++oom:
++    entitled_snapshot_release( snapshot );
++    return NULL;
+ }
+ 
+ static HRESULT WINAPI XStoreQueryProductsProvider( XAsyncOp op, const XAsyncProviderData *data )
+@@ -205,7 +377,10 @@
  
          case XAsyncOp_GetResult:
              if (!data->buffer || data->bufferSize < sizeof(void *)) { hr = E_INVALIDARG; break; }
 -            snapshot = store_products_snapshot( data->context );
 +            {
 +                struct store_products_query *query = data->context;
-+                if (query->owned)
-+                {
-+                    snapshot = query->owned;
-+                    query->owned = NULL;
-+                    snapshot->valid_until = (UINT64)time( NULL ) + 60;
-+                }
-+                else snapshot = store_products_snapshot( query );
++                snapshot = store_products_snapshot( query );
 +            }
              page = calloc( 1, sizeof(*page) );
              if (!snapshot || !page) { if (snapshot) entitled_snapshot_release( snapshot ); free( page ); hr = E_OUTOFMEMORY; break; }
              page->refs = 1;
-@@ -220,6 +332,8 @@
+@@ -220,6 +395,8 @@
              break;
  
          case XAsyncOp_Cleanup:
@@ -406,7 +545,7 @@ macOS: owned add-ons, DLC packages and mounts for XStore/XPackage.
              free( data->context );
              hr = S_OK;
              break;
-@@ -246,16 +360,18 @@
+@@ -246,16 +423,23 @@
      TRACE( "iface %p, storeContextHandle %p, productKinds %#x, storeIds %p, storeIdsCount %Iu, actionFilters %p, actionFiltersCount %Iu, async %p.\n", iface, storeContextHandle, productKinds, storeIds, storeIdsCount, actionFilters, actionFiltersCount, async );
  
      if (!storeContextHandle || !async || (storeIdsCount && !storeIds)) return E_INVALIDARG;
@@ -420,14 +559,20 @@ macOS: owned add-ons, DLC packages and mounts for XStore/XPackage.
 -        TRACE( "  storeIds[%Iu] %s\n", i, debugstr_a( storeIds[i] ) );
          if (entitled_id( storeIds[i] )) memcpy( query->ids[query->count++], storeIds[i], 13 );
      }
-     if (FAILED(hr = QueryApiImpl( &CLSID_XThreadingImpl, &IID_IXThreadingImpl, (void **)&xthreading ))) { free( query ); return hr; }
+-    if (FAILED(hr = QueryApiImpl( &CLSID_XThreadingImpl, &IID_IXThreadingImpl, (void **)&xthreading ))) { free( query ); return hr; }
++    if (FAILED(hr = QueryApiImpl( &CLSID_XThreadingImpl, &IID_IXThreadingImpl, (void **)&xthreading )))
++    {
++        if (query->owned) entitled_snapshot_release( query->owned );
++        free( query );
++        return hr;
++    }
      hr = IXThreadingImpl_XAsyncBegin( xthreading, async, query, store_products_identity, "XStoreQueryProductsAsync", XStoreQueryProductsProvider );
 -    if (FAILED(hr)) free( query );
 +    if (FAILED(hr)) { if (query->owned) entitled_snapshot_release( query->owned ); free( query ); }
      IXThreadingImpl_Release( xthreading );
      return hr;
  }
-@@ -272,6 +388,7 @@
+@@ -272,6 +456,7 @@
      if (FAILED(hr = QueryApiImpl( &CLSID_XThreadingImpl, &IID_IXThreadingImpl, (void **)&xthreading ))) return hr;
      hr = IXThreadingImpl_XAsyncGetResult( xthreading, async, store_products_identity, sizeof(void *), productQueryHandle, NULL );
      IXThreadingImpl_Release( xthreading );
@@ -435,7 +580,7 @@ macOS: owned add-ons, DLC packages and mounts for XStore/XPackage.
      return hr;
  }
  
-@@ -311,7 +428,9 @@
+@@ -311,7 +496,9 @@
  
  static HRESULT WINAPI x_store_XStoreEnumerateProductsQuery( IXStoreImpl6 *iface, const XStoreProductQueryHandle productQueryHandle, void *context, XStoreProductQueryCallback *callback )
  {
@@ -446,7 +591,7 @@ macOS: owned add-ons, DLC packages and mounts for XStore/XPackage.
  }
  
  static BOOLEAN WINAPI x_store_XStoreProductsQueryHasMorePages( IXStoreImpl6 *iface, const XStoreProductQueryHandle productQueryHandle )
-@@ -341,12 +460,16 @@
+@@ -341,12 +528,16 @@
  
  static HRESULT WINAPI x_store_XStoreAcquireLicenseForPackageResult( IXStoreImpl6 *iface, XAsyncBlock *async, XStoreLicenseHandle *storeLicenseHandle )
  {
