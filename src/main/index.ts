@@ -1,4 +1,4 @@
-import { app, BrowserWindow, clipboard, dialog, ipcMain, nativeImage, Notification, powerSaveBlocker, screen, shell } from 'electron';
+import { app, BrowserWindow, clipboard, dialog, ipcMain, nativeImage, Notification, powerMonitor, powerSaveBlocker, screen, shell } from 'electron';
 import { constants, createWriteStream, existsSync, promises as fs, readFileSync, watch, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -572,6 +572,15 @@ async function startInstall(request: InstallRequest, updateGame?: Game): Promise
   finally { preparingInstall = false; }
 }
 
+// Time the Mac spent asleep, so a game left open overnight records play, not sleep.
+let asleepTotal = 0;
+let suspendedAt: number | undefined;
+function asleepMs(): number { return asleepTotal + (suspendedAt === undefined ? 0 : Date.now() - suspendedAt); }
+function trackSleep(): void {
+  powerMonitor.on('suspend', () => { suspendedAt ??= Date.now(); });
+  powerMonitor.on('resume', () => { if (suspendedAt !== undefined) { asleepTotal += Date.now() - suspendedAt; suspendedAt = undefined; } });
+}
+
 function contentManager(): GameContent { return new GameContent(path.dirname(store.settings.runtimeRoot)); }
 async function gameContent(id: string) {
   const game = store.games.find(entry => entry.id === id);
@@ -1126,6 +1135,7 @@ async function prepareGameLaunch(id: string): Promise<void> {
     gameOperation.status = 'running';
     gameOperation.phase = 'Xodus is running; waiting for the game window…';
     const playStartedAt = Date.now();
+    const asleepAtStart = asleepMs();
     const playedGameId = gameOperation.gameId;
     emitSnapshot();
     void tracked.result.then((result) => {
@@ -1152,8 +1162,10 @@ async function prepareGameLaunch(id: string): Promise<void> {
       releaseDisplay();
       finalizingGame = true;
       try {
-        const played = store.games.find(entry => entry.id === playedGameId);
-        const localPlay = played && recordLocalSession(played.localPlay, playStartedAt, Date.now());
+        // A run that failed is not play time, even if it took a while to fail.
+        const runFailed = gameOperation?.id === operationId && gameOperation.status === 'failed';
+        const played = runFailed ? undefined : store.games.find(entry => entry.id === playedGameId);
+        const localPlay = played && recordLocalSession(played.localPlay, playStartedAt, Date.now(), asleepMs() - asleepAtStart);
         if (played && localPlay && localPlay !== played.localPlay) await store.patchGame(played.id, { localPlay }).catch(error => addGameLog(`Local play time was not saved: ${(error as Error).message}`));
         operations.delete(operationId);
         gameProcesses.delete(operationId);
@@ -2004,6 +2016,7 @@ async function createWindow(): Promise<void> {
 }
 
 app.whenReady().then(async () => {
+  trackSleep();
   if (!primaryInstance) return;
   if (startupError) { dialog.showErrorBox('Invalid Nexus shortcut', startupError.message); app.quit(); return; }
   if (!demoMode) {

@@ -16,13 +16,15 @@ export function formatMinutes(minutes?: number, t: Translator = translate.bind(n
 }
 
 function activityNote(activity: GameActivity | undefined, t: Translator): string {
-  if (activity?.minutesSource === 'local') return t("Recorded on this Mac. Xbox has no time played for this game.");
+  // The Xbox state comes first: local minutes never claim Xbox has none when Xbox was not read.
   switch (activity?.status) {
     case 'signed-out': return t("Sign in to view Xbox activity.");
     case 'unsupported': return t("Update the backend to read Xbox activity.");
     case 'error': return t("Xbox activity could not be loaded. Try refreshing.");
-    case 'unavailable': return t("Xbox has no activity available for this game.");
-    default: return activity?.partial ? t("Some Xbox activity could not be retrieved.") : t("From Xbox");
+    case 'unavailable': return activity.minutesSource === 'local' ? t("Recorded on this Mac.") : t("Xbox has no activity available for this game.");
+    default:
+      if (activity?.minutesSource === 'local') return activity.partial ? t("Recorded on this Mac. Xbox time played could not be loaded.") : t("Recorded on this Mac. Xbox has no time played for this game.");
+      return activity?.partial ? t("Some Xbox activity could not be retrieved.") : t("From Xbox");
   }
 }
 

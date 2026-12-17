@@ -27,3 +27,9 @@ it('records sessions of at least 30 seconds and ignores failed launches', () => 
   expect(recordLocalSession(first, start, start + 90_000)).toEqual({ lastPlayed: '2026-12-16T10:01:30.000Z', minutesPlayed: 46.5, sessions: 2 });
   expect(recordLocalSession(first, start, start + 8 * 24 * 3_600_000)).toBe(first);
 });
+
+it('does not count time the Mac slept', () => {
+  const start = Date.parse('2026-12-16T22:00:00Z');
+  expect(recordLocalSession(undefined, start, start + 9 * 3_600_000, 8.5 * 3_600_000)).toEqual({ lastPlayed: '2026-12-17T07:00:00.000Z', minutesPlayed: 30, sessions: 1 });
+  expect(recordLocalSession(undefined, start, start + 3_600_000, 3_590_000)).toBeUndefined();
+});

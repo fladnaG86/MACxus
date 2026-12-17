@@ -11,7 +11,7 @@ const operations = new Set(['account', 'profile', 'achievements', 'game-activity
 /** Xbox activity parts: the stage names which read failed; the status is the service's HTTP answer, or 0. */
 const activityStages = new Set(['activity-stats-request', 'activity-stats-http', 'activity-stats-read', 'activity-stats-invalid',
   'activity-history-request', 'activity-history-http', 'activity-history-read', 'activity-history-invalid',
-  'activity-profile', 'activity-session', 'activity-unavailable', 'activity-timeout']);
+  'activity-profile-http', 'activity-profile-read', 'activity-profile', 'activity-session', 'activity-unavailable', 'activity-timeout']);
 const credentialStages = new Set(['keyring-unavailable', 'keyring-invalid-data', 'keyring-missing-data', 'keyring-write-verification', 'credential-io', 'device-authentication']);
 const stages = new Set([
   ...sessionStages,

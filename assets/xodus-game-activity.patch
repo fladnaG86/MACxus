@@ -73,7 +73,7 @@
          SubCommand::Extract {
 --- /dev/null
 +++ b/crates/xodus-cli/src/commands/game_activity.rs
-@@ -0,0 +1,174 @@
+@@ -0,0 +1,176 @@
 +//! Optional Xbox activity read. No interactive login, presence or statistics writes.
 +use std::{process::ExitCode, time::Duration};
 +use serde_json::{Value, json};
@@ -152,7 +152,9 @@
 +    let response = client.get("https://profile.xboxlive.com/users/me/profile/settings?settings=Gamertag")
 +        .header("Authorization", &authorization).header("x-xbl-contract-version", "2")
 +        .send().await.map_err(|_| "profile-request")?;
-+    let bytes = bounded(response, 128 * 1024).await?;
++    // Profile failures keep their HTTP status in the diagnostics too.
++    let bytes = read(response, 128 * 1024, "activity-profile-http", "activity-profile-read").await
++        .map_err(|failure| { diagnostic(failure); "profile-response" })?;
 +    let xuid = user_id(&serde_json::from_slice(&bytes).map_err(|_| "profile-json")?)?;
 +    // This POST is the documented batch-read shape, never statswrite/presence.
 +    let body = json!({"arrangebyfield":"xuid", "groups":[{"name":"Hero","titleId":title_id.to_string()}],

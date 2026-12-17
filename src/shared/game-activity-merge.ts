@@ -3,9 +3,9 @@ import type { GameActivity, LocalPlayRecord } from './types.js';
 /** Sessions shorter than this are launch failures, not play. */
 export const MIN_LOCAL_SESSION_MS = 30_000;
 
-/** Add one finished session to the local record kept on this Mac. */
-export function recordLocalSession(previous: LocalPlayRecord | undefined, startedAt: number, endedAt: number): LocalPlayRecord | undefined {
-  const elapsed = endedAt - startedAt;
+/** Add one finished session to the local record kept on this Mac; time the Mac slept does not count. */
+export function recordLocalSession(previous: LocalPlayRecord | undefined, startedAt: number, endedAt: number, asleepMs = 0): LocalPlayRecord | undefined {
+  const elapsed = endedAt - startedAt - Math.max(0, asleepMs);
   if (!Number.isFinite(elapsed) || elapsed < MIN_LOCAL_SESSION_MS || elapsed > 7 * 24 * 3_600_000) return previous;
   return {
     lastPlayed: new Date(endedAt).toISOString(),
