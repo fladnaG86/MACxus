@@ -264,12 +264,16 @@ export class GameContent {
     }
     return { plan: { gameId: game.id, checkedAt: access.checkedAt, items: offers.items }, packages: offers.packages };
   }
+  /** Resolves the content folder. An installed package stays registered until its download starts. */
   async prepare(game: Game, pkg: ContentPackage): Promise<string> {
     const base = await this.manifest(game);
     if (!base.related.includes(pkg.productId) || !contentId.test(pkg.contentId)) throw Error('Invalid content installation.');
-    const directory = await this.safeDirectory(game, pkg.productId, true);
+    return this.safeDirectory(game, pkg.productId, true);
+  }
+  /** Unregisters the package while its files are replaced; complete() registers it again. */
+  async invalidate(game: Game, pkg: ContentPackage): Promise<void> {
+    const directory = await this.safeDirectory(game, pkg.productId);
     await fs.unlink(path.join(directory, markerName)).catch(error => { if (error.code !== 'ENOENT') throw error; });
-    return directory;
   }
   async complete(game: Game, pkg: ContentPackage): Promise<void> {
     const directory = await this.safeDirectory(game, pkg.productId);

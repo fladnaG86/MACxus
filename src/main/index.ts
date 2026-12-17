@@ -571,7 +571,13 @@ async function startInstall(request: InstallRequest, updateGame?: Game): Promise
   finally { preparingInstall = false; }
 }
 
-function contentManager(): GameContent { return new GameContent(path.dirname(store.settings.runtimeRoot)); }
+// One instance per data root, so its Store catalog cache survives between calls.
+let contentManagerInstance: { root: string; manager: GameContent } | undefined;
+function contentManager(): GameContent {
+  const root = path.dirname(store.settings.runtimeRoot);
+  if (contentManagerInstance?.root !== root) contentManagerInstance = { root, manager: new GameContent(root) };
+  return contentManagerInstance.manager;
+}
 async function gameContent(id: string) {
   const game = store.games.find(entry => entry.id === id);
   if (!game) throw Error('Game not found.');
@@ -601,11 +607,23 @@ async function installAddOns(parents: unknown) {
 async function queueInstallAddOns(task: DownloadTask): Promise<void> {
   const game = store.games.find(entry => path.resolve(entry.path) === path.resolve(task.destination));
   if (!game || !task.addOns?.length) return;
-  try {
-    const result = await installGameContents(game.id, task.addOns);
-    for (const productId of result.queued) task.log.push(`Queued add-on ${productId}.`);
-    for (const { productId, error } of result.failed) task.log.push(`Add-on ${productId} was not queued: ${error}`);
-  } catch (error) { task.log.push(`Add-ons were not queued: ${(error as Error).message}`); }
+  // The launcher may be busy right when the game finishes (another install
+  // being prepared, a launch, a sign-in): retry for a while before giving up.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const result = await installGameContents(game.id, task.addOns);
+      for (const productId of result.queued) task.log.push(`Queued add-on ${productId}.`);
+      for (const { productId, error } of result.failed) task.log.push(`Add-on ${productId} was not queued: ${error}`);
+      break;
+    } catch (error) {
+      if (attempt >= 18 || shutdownStarted) {
+        task.log.push(`Add-ons were not queued: ${(error as Error).message}`);
+        task.error = 'Add-ons were not queued. Install them from Manage content.';
+        break;
+      }
+      await new Promise(resolve => setTimeout(resolve, 10_000));
+    }
+  }
   task.addOns = undefined;
   await store.updateDownload(task.id, task);
   emitSnapshot();
@@ -725,6 +743,9 @@ async function prepareInstall(request: InstallRequest, updateGame?: Game, conten
     if (shutdownStarted || isCancelled()) return;
     await downloadCleanup.prepare(task);
     if (shutdownStarted || isCancelled()) return;
+    // Unregister an installed package only now that its files are about to be
+    // replaced, not while it waits in the queue or if queueing fails.
+    if (content) await content.manager.invalidate(content.game, content.pkg);
     await store.updateDownload(id, { status: 'running', phase: updateGame ? 'Checking installed files with Xodus…' : 'Starting Xodus streaming…' });
     if (shutdownStarted || isCancelled()) return;
     await runDownload(task, binary, market, updateGame, content);

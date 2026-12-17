@@ -125,7 +125,8 @@ it('keeps partial content out of runtime roots, then registers only completed ma
   expect(plan.plan.items[0].status).toBe('installed');
   const unlicensed = (await f.manager.plan(f.game, async () => ({ checkedAt: '', accessByProductId: {} }))).plan.items[0];
   expect(unlicensed.status).toBe('installed'); expect(unlicensed.access).toBeUndefined();
-  await f.manager.prepare(f.game, f.selected); expect(await f.manager.roots(f.game)).toEqual([]);
+  await f.manager.prepare(f.game, f.selected); expect(await f.manager.roots(f.game)).toEqual([f.directory]);
+  await f.manager.invalidate(f.game, f.selected); expect(await f.manager.roots(f.game)).toEqual([]);
 });
 it('rejects wrong publisher, parent, Store ID, Appx identity or missing layout payload', async () => {
   for (const failure of ['publisher', 'parent', 'store', 'appx', 'payload', 'layout']) {

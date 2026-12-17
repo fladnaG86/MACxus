@@ -673,6 +673,7 @@ export const italianMessages = {
   "Owned add-ons are queued after the game finishes installing. You can also install them later from Manage content.": "I contenuti aggiuntivi posseduti vengono messi in coda al termine dell'installazione del gioco. Puoi installarli anche pi\u00f9 tardi da Gestisci contenuti.",
   "Select all": "Seleziona tutto",
   "Select none": "Deseleziona tutto",
+  "Add-ons were not queued. Install them from Manage content.": "I contenuti aggiuntivi non sono stati messi in coda. Installali da Gestisci contenuti.",
   "Select {value0}": "Seleziona {value0}",
   "Install {value0} items?": "Installare {value0} elementi?",
   "{value0} items added to Install Queue.": "{value0} elementi aggiunti alla coda installazioni.",
