@@ -13,9 +13,9 @@ Compare individual test configurations. No report overrides another or applies t
 
 | Result / details | Layer / version | macOS | Chip | Graphics | Tested scope |
 | --- | --- | --- | --- | --- | --- |
-| [✅ Works (reported)](#en-this-war-of-mine-final-cut-highball-gptk-d3dmetal-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2 | M1 Pro | D3DMetal | Launch, Menu, Gameplay |
-| [✅ Works (reported)](#en-this-war-of-mine-final-cut-highball-gptk-dxmt-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2 | M1 Pro | DXMT | Launch, Menu, Gameplay |
-| [⚠️ Works with limits](#en-this-war-of-mine-final-cut-highball-gptk-dxvk-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2 | M1 Pro | DXVK | Launch, Menu, Gameplay |
+| [✅ Works (reported)](#en-this-war-of-mine-final-cut-highball-gptk-d3dmetal-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2.1 | M1 Pro | D3DMetal | Launch, Menu, Gameplay |
+| [✅ Works (reported)](#en-this-war-of-mine-final-cut-highball-gptk-dxmt-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2.1 | M1 Pro | DXMT | Launch, Menu, Gameplay |
+| [⚠️ Works with limits](#en-this-war-of-mine-final-cut-highball-gptk-dxvk-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2.1 | M1 Pro | DXVK | Launch, Menu, Gameplay |
 
 <a id="en-this-war-of-mine-final-cut-highball-gptk-d3dmetal-m1pro"></a>
 ### ✅ Works (reported) · Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer
@@ -26,7 +26,7 @@ Played for several minutes at the highest settings at 1728×1117: a steady 120 F
 | --- | --- |
 | Layer/version | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer |
 | Architecture | x86&#95;64 / Rosetta |
-| macOS | 27.2 |
+| macOS | 27.2.1 |
 | Chip | M1 Pro |
 | Mac model / memory | MacBook Pro (16-core GPU, 32 GB) |
 | Graphics backend/version | D3DMetal Game Porting Toolkit 3.0 |
@@ -65,7 +65,7 @@ Highest settings at 1728×1117: a steady 120 FPS (display cap), about 6.5 ms of 
 | --- | --- |
 | Layer/version | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer |
 | Architecture | x86&#95;64 / Rosetta |
-| macOS | 27.2 |
+| macOS | 27.2.1 |
 | Chip | M1 Pro |
 | Mac model / memory | MacBook Pro (16-core GPU, 32 GB) |
 | Graphics backend/version | DXMT v0.81 (Sikarugir Template 1.0.31) |
@@ -105,7 +105,7 @@ Runs at 120 FPS (display cap) at the highest settings, about 7.1 ms of GPU time 
 | --- | --- |
 | Layer/version | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer |
 | Architecture | x86&#95;64 / Rosetta |
-| macOS | 27.2 |
+| macOS | 27.2.1 |
 | Chip | M1 Pro |
 | Mac model / memory | MacBook Pro (16-core GPU, 32 GB) |
 | Graphics backend/version | DXVK 1.10.3 async (Sikarugir) with MoltenVK 1.4.1 |
@@ -142,9 +142,9 @@ Confronta le singole configurazioni provate. Nessun resoconto annulla gli altri 
 
 | Risultato / dettagli | Motore / versione | macOS | Chip | Grafica | Ambito provato |
 | --- | --- | --- | --- | --- | --- |
-| [✅ Funziona (segnalato)](#it-this-war-of-mine-final-cut-highball-gptk-d3dmetal-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2 | M1 Pro | D3DMetal | Avvio, Menu, Gioco |
-| [✅ Funziona (segnalato)](#it-this-war-of-mine-final-cut-highball-gptk-dxmt-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2 | M1 Pro | DXMT | Avvio, Menu, Gioco |
-| [⚠️ Funziona con limiti](#it-this-war-of-mine-final-cut-highball-gptk-dxvk-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2 | M1 Pro | DXVK | Avvio, Menu, Gioco |
+| [✅ Funziona (segnalato)](#it-this-war-of-mine-final-cut-highball-gptk-d3dmetal-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2.1 | M1 Pro | D3DMetal | Avvio, Menu, Gioco |
+| [✅ Funziona (segnalato)](#it-this-war-of-mine-final-cut-highball-gptk-dxmt-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2.1 | M1 Pro | DXMT | Avvio, Menu, Gioco |
+| [⚠️ Funziona con limiti](#it-this-war-of-mine-final-cut-highball-gptk-dxvk-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2.1 | M1 Pro | DXVK | Avvio, Menu, Gioco |
 
 <a id="it-this-war-of-mine-final-cut-highball-gptk-d3dmetal-m1pro"></a>
 ### ✅ Funziona (segnalato) · Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer
@@ -155,7 +155,7 @@ Giocato per diversi minuti alle impostazioni massime a 1728×1117: 120 FPS stabi
 | --- | --- |
 | Motore/versione | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer |
 | Architettura | x86&#95;64 / Rosetta |
-| macOS | 27.2 |
+| macOS | 27.2.1 |
 | Chip | M1 Pro |
 | Modello Mac / memoria | MacBook Pro (16-core GPU, 32 GB) |
 | Backend grafico/versione | D3DMetal Game Porting Toolkit 3.0 |
@@ -194,7 +194,7 @@ Impostazioni massime a 1728×1117: 120 FPS stabili (limite del display), circa 6
 | --- | --- |
 | Motore/versione | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer |
 | Architettura | x86&#95;64 / Rosetta |
-| macOS | 27.2 |
+| macOS | 27.2.1 |
 | Chip | M1 Pro |
 | Modello Mac / memoria | MacBook Pro (16-core GPU, 32 GB) |
 | Backend grafico/versione | DXMT v0.81 (Sikarugir Template 1.0.31) |
@@ -234,7 +234,7 @@ Funziona a 120 FPS (limite del display) alle impostazioni massime, circa 7,1 ms 
 | --- | --- |
 | Motore/versione | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer |
 | Architettura | x86&#95;64 / Rosetta |
-| macOS | 27.2 |
+| macOS | 27.2.1 |
 | Chip | M1 Pro |
 | Modello Mac / memoria | MacBook Pro (16-core GPU, 32 GB) |
 | Backend grafico/versione | DXVK 1.10.3 async (Sikarugir) with MoltenVK 1.4.1 |

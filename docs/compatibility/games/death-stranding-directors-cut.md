@@ -13,18 +13,18 @@ Compare individual test configurations. No report overrides another or applies t
 
 | Result / details | Layer / version | macOS | Chip | Graphics | Tested scope |
 | --- | --- | --- | --- | --- | --- |
-| [✅ Works (reported)](#en-death-stranding-directors-cut-highball-gptk-d3dmetal-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2 | M1 Pro | D3DMetal | Launch, Gameplay |
+| [✅ Works (reported)](#en-death-stranding-directors-cut-highball-gptk-d3dmetal-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2.1 | M1 Pro | D3DMetal | Launch, Gameplay |
 
 <a id="en-death-stranding-directors-cut-highball-gptk-d3dmetal-m1pro"></a>
 ### ✅ Works (reported) · Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer
 
-Direct3D 12 on D3DMetal. GPU-bound at the highest settings: 1600×900 native about 48 FPS (20.5 ms GPU); DLSS Quality via MetalFX 1067×600 → 1600×900 about 58 FPS (17.0 ms); with Retina mode, DLSS Balanced 1280×720 → 2560×1440 about 47 FPS (21.2 ms). No errors in the logs.
+Direct3D 12 on D3DMetal. GPU-bound at the highest settings: 1600×900 native about 48 FPS (20.5 ms GPU); DLSS Quality via MetalFX 1067×600 → 1600×900 about 58 FPS (17.0 ms); with Retina mode, DLSS at the Performance ratio 1280×720 → 2560×1440 about 47 FPS (21.2 ms). No errors in the logs.
 
 | Environment | Reported value |
 | --- | --- |
 | Layer/version | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer |
 | Architecture | x86&#95;64 / Rosetta |
-| macOS | 27.2 |
+| macOS | 27.2.1 |
 | Chip | M1 Pro |
 | Mac model / memory | MacBook Pro (16-core GPU, 32 GB) |
 | Graphics backend/version | D3DMetal Game Porting Toolkit 3.0 |
@@ -46,7 +46,7 @@ Controller tests: **not reported**.
 
 - Tested with the no-CrossOver prototype from #32 (not in a release yet): CrossOver was not installed; Highball took D3DMetal from Apple's Game Porting Toolkit 3.0.
 - DLSS: launch option D3DM&#95;ENABLE&#95;METALFX=1 %command% makes D3DMetal offer NVIDIA DLSS, which runs as MetalFX temporal upscaling (the Metal HUD shows the MetalFX input and target resolutions). Without it the game offers only NIS, FSR 1.0/2.0 and XeSS: XeSS and FSR 1.0 cost performance and tear, and FSR 2.0 Quality loses the rain and some particles.
-- Resolutions above 1600×900: set RetinaMode="y" under HKCU&#92;Software&#92;Wine&#92;Mac Driver in the Highball prefix. Wine then reports the panel's real pixels (3456×2234 instead of 1728×1117), so the game offers 1920×1080, 2560×1440 and up. It applies to every game in that prefix.
+- Resolutions above 1600×900: set RetinaMode="y" under HKCU&#92;Software&#92;Wine&#92;Mac Driver in the Highball prefix. Wine then reports the panel's real pixels (3456×2234 instead of 1728×1117), so the game offers 1920×1080, 2560×1440 and up. Wine reads it for the whole prefix; the per-game Retina resolution launch tool (separate PR) sets it before each launch.
 - Settings: fullscreen, highest preset, motion blur off.
 - Saves: no Xbox cloud save activity was observed (no XGameSave calls), so saves stay local to this Mac.
 
@@ -64,18 +64,18 @@ Confronta le singole configurazioni provate. Nessun resoconto annulla gli altri 
 
 | Risultato / dettagli | Motore / versione | macOS | Chip | Grafica | Ambito provato |
 | --- | --- | --- | --- | --- | --- |
-| [✅ Funziona (segnalato)](#it-death-stranding-directors-cut-highball-gptk-d3dmetal-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2 | M1 Pro | D3DMetal | Avvio, Gioco |
+| [✅ Funziona (segnalato)](#it-death-stranding-directors-cut-highball-gptk-d3dmetal-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2.1 | M1 Pro | D3DMetal | Avvio, Gioco |
 
 <a id="it-death-stranding-directors-cut-highball-gptk-d3dmetal-m1pro"></a>
 ### ✅ Funziona (segnalato) · Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer
 
-Direct3D 12 su D3DMetal. Limitato dalla GPU alle impostazioni massime: 1600×900 nativo circa 48 FPS (20,5 ms di GPU); DLSS Qualità tramite MetalFX 1067×600 → 1600×900 circa 58 FPS (17,0 ms); con la modalità Retina, DLSS Bilanciato 1280×720 → 2560×1440 circa 47 FPS (21,2 ms). Nessun errore nei log.
+Direct3D 12 su D3DMetal. Limitato dalla GPU alle impostazioni massime: 1600×900 nativo circa 48 FPS (20,5 ms di GPU); DLSS Qualità tramite MetalFX 1067×600 → 1600×900 circa 58 FPS (17,0 ms); con la modalità Retina, DLSS al rapporto Prestazioni 1280×720 → 2560×1440 circa 47 FPS (21,2 ms). Nessun errore nei log.
 
 | Ambiente | Valore riportato |
 | --- | --- |
 | Motore/versione | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer |
 | Architettura | x86&#95;64 / Rosetta |
-| macOS | 27.2 |
+| macOS | 27.2.1 |
 | Chip | M1 Pro |
 | Modello Mac / memoria | MacBook Pro (16-core GPU, 32 GB) |
 | Backend grafico/versione | D3DMetal Game Porting Toolkit 3.0 |
@@ -97,7 +97,7 @@ Prove controller: **non riportate**.
 
 - Provato con il prototipo senza CrossOver di #32 (non ancora in una release): CrossOver non era installato; Highball usava D3DMetal dal Game Porting Toolkit 3.0 di Apple.
 - DLSS: l'opzione di avvio D3DM&#95;ENABLE&#95;METALFX=1 %command% fa offrire a D3DMetal NVIDIA DLSS, eseguito come upscaling temporale MetalFX (l'HUD Metal mostra le risoluzioni di ingresso e di destinazione di MetalFX). Senza, il gioco offre solo NIS, FSR 1.0/2.0 e XeSS: XeSS e FSR 1.0 costano prestazioni e producono tearing, e FSR 2.0 Qualità perde la pioggia e alcune particelle.
-- Risoluzioni oltre 1600×900: impostare RetinaMode="y" in HKCU&#92;Software&#92;Wine&#92;Mac Driver nel prefisso Highball. Wine riporta allora i pixel reali del pannello (3456×2234 invece di 1728×1117), così il gioco offre 1920×1080, 2560×1440 e oltre. Vale per tutti i giochi di quel prefisso.
+- Risoluzioni oltre 1600×900: impostare RetinaMode="y" in HKCU&#92;Software&#92;Wine&#92;Mac Driver nel prefisso Highball. Wine riporta allora i pixel reali del pannello (3456×2234 invece di 1728×1117), così il gioco offre 1920×1080, 2560×1440 e oltre. Wine lo legge per tutto il prefisso; lo strumento di avvio Risoluzione Retina per gioco (PR separata) lo imposta prima di ogni avvio.
 - Impostazioni: schermo intero, preset massimo, motion blur disattivato.
 - Salvataggi: nessuna attività di salvataggio cloud Xbox osservata (nessuna chiamata XGameSave), quindi i salvataggi restano locali su questo Mac.
 

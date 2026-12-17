@@ -1116,7 +1116,7 @@
           "layer": "highball",
           "layerVersion": "engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer",
           "architecture": "x86_64-rosetta",
-          "macOS": "27.2",
+          "macOS": "27.2.1",
           "chip": "M1 Pro",
           "macModel": "MacBook Pro (16-core GPU, 32 GB)",
           "macxusVersion": "0.3.11 (main 34955e6) + #32 prototype",
@@ -1163,7 +1163,7 @@
           "layer": "highball",
           "layerVersion": "engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer",
           "architecture": "x86_64-rosetta",
-          "macOS": "27.2",
+          "macOS": "27.2.1",
           "chip": "M1 Pro",
           "macModel": "MacBook Pro (16-core GPU, 32 GB)",
           "macxusVersion": "0.3.11 (main 34955e6) + #32 prototype",
@@ -1214,7 +1214,7 @@
           "layer": "highball",
           "layerVersion": "engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer",
           "architecture": "x86_64-rosetta",
-          "macOS": "27.2",
+          "macOS": "27.2.1",
           "chip": "M1 Pro",
           "macModel": "MacBook Pro (16-core GPU, 32 GB)",
           "macxusVersion": "0.3.11 (main 34955e6) + #32 prototype",
@@ -1273,7 +1273,7 @@
           "layer": "highball",
           "layerVersion": "engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer",
           "architecture": "x86_64-rosetta",
-          "macOS": "27.2",
+          "macOS": "27.2.1",
           "chip": "M1 Pro",
           "macModel": "MacBook Pro (16-core GPU, 32 GB)",
           "macxusVersion": "0.3.11 (main 34955e6) + #32 prototype",
@@ -1343,7 +1343,7 @@
           "layer": "highball",
           "layerVersion": "engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer",
           "architecture": "x86_64-rosetta",
-          "macOS": "27.2",
+          "macOS": "27.2.1",
           "chip": "M1 Pro",
           "macModel": "MacBook Pro (16-core GPU, 32 GB)",
           "macxusVersion": "0.3.11 (main 34955e6) + #32 prototype",
@@ -1397,7 +1397,7 @@
           "layer": "highball",
           "layerVersion": "engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer",
           "architecture": "x86_64-rosetta",
-          "macOS": "27.2",
+          "macOS": "27.2.1",
           "chip": "M1 Pro",
           "macModel": "MacBook Pro (16-core GPU, 32 GB)",
           "macxusVersion": "0.3.11 (main 34955e6) + #32 prototype",
@@ -1459,7 +1459,7 @@
           "layer": "highball",
           "layerVersion": "engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer",
           "architecture": "x86_64-rosetta",
-          "macOS": "27.2",
+          "macOS": "27.2.1",
           "chip": "M1 Pro",
           "macModel": "MacBook Pro (16-core GPU, 32 GB)",
           "macxusVersion": "0.3.11 (main 34955e6) + #32 prototype",
@@ -1504,6 +1504,10 @@
             {
               "en": "Cloud saves: the first session downloaded 3 files from the Xbox cloud. Later launches stopped cloud sync with E_GS_CONTAINER_NOT_IN_SYNC (0x8083000a): two save containers had local changes that were never uploaded while the cloud copy had changed, so the game continued with local saves only.",
               "it": "Salvataggi cloud: la prima sessione ha scaricato 3 file dal cloud Xbox. Gli avvii successivi hanno interrotto la sincronizzazione con E_GS_CONTAINER_NOT_IN_SYNC (0x8083000a): due contenitori avevano modifiche locali mai caricate mentre la copia cloud era cambiata, quindi il gioco ha continuato solo con salvataggi locali."
+            },
+            {
+              "en": "DLC: all owned civilizations unlock with #40 (owned add-ons reported as owned, listed and mounted). The game declares no RelatedProducts, so its add-ons are found from the Store catalog (#37). Cloud saves stay in sync with #41 (launch takes the cloud copy, exit uploads).",
+              "it": "DLC: tutte le civiltà possedute si sbloccano con #40 (contenuti aggiuntivi posseduti segnalati come posseduti, elencati e montati). Il gioco non dichiara RelatedProducts, quindi i suoi contenuti aggiuntivi vengono trovati dal catalogo dello Store (#37). I salvataggi cloud restano sincronizzati con #41 (l'avvio prende la copia cloud, l'uscita la carica)."
             }
           ],
           "summary": {
@@ -1523,7 +1527,7 @@
           "layer": "highball",
           "layerVersion": "engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer",
           "architecture": "x86_64-rosetta",
-          "macOS": "27.2",
+          "macOS": "27.2.1",
           "chip": "M1 Pro",
           "macModel": "MacBook Pro (16-core GPU, 32 GB)",
           "macxusVersion": "0.3.11 (main 34955e6) + #32 prototype",
@@ -1581,7 +1585,7 @@
           "layer": "highball",
           "layerVersion": "engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer",
           "architecture": "x86_64-rosetta",
-          "macOS": "27.2",
+          "macOS": "27.2.1",
           "chip": "M1 Pro",
           "macModel": "MacBook Pro (16-core GPU, 32 GB)",
           "macxusVersion": "0.3.11 (main 34955e6) + #32 prototype",
@@ -1614,8 +1618,8 @@
               "it": "DLSS: l'opzione di avvio D3DM_ENABLE_METALFX=1 %command% fa offrire a D3DMetal NVIDIA DLSS, eseguito come upscaling temporale MetalFX (l'HUD Metal mostra le risoluzioni di ingresso e di destinazione di MetalFX). Senza, il gioco offre solo NIS, FSR 1.0/2.0 e XeSS: XeSS e FSR 1.0 costano prestazioni e producono tearing, e FSR 2.0 Qualità perde la pioggia e alcune particelle."
             },
             {
-              "en": "Resolutions above 1600×900: set RetinaMode=\"y\" under HKCU\\Software\\Wine\\Mac Driver in the Highball prefix. Wine then reports the panel's real pixels (3456×2234 instead of 1728×1117), so the game offers 1920×1080, 2560×1440 and up. It applies to every game in that prefix.",
-              "it": "Risoluzioni oltre 1600×900: impostare RetinaMode=\"y\" in HKCU\\Software\\Wine\\Mac Driver nel prefisso Highball. Wine riporta allora i pixel reali del pannello (3456×2234 invece di 1728×1117), così il gioco offre 1920×1080, 2560×1440 e oltre. Vale per tutti i giochi di quel prefisso."
+              "en": "Resolutions above 1600×900: set RetinaMode=\"y\" under HKCU\\Software\\Wine\\Mac Driver in the Highball prefix. Wine then reports the panel's real pixels (3456×2234 instead of 1728×1117), so the game offers 1920×1080, 2560×1440 and up. Wine reads it for the whole prefix; the per-game Retina resolution launch tool (separate PR) sets it before each launch.",
+              "it": "Risoluzioni oltre 1600×900: impostare RetinaMode=\"y\" in HKCU\\Software\\Wine\\Mac Driver nel prefisso Highball. Wine riporta allora i pixel reali del pannello (3456×2234 invece di 1728×1117), così il gioco offre 1920×1080, 2560×1440 e oltre. Wine lo legge per tutto il prefisso; lo strumento di avvio Risoluzione Retina per gioco (PR separata) lo imposta prima di ogni avvio."
             },
             {
               "en": "Settings: fullscreen, highest preset, motion blur off.",
@@ -1627,8 +1631,83 @@
             }
           ],
           "summary": {
-            "en": "Direct3D 12 on D3DMetal. GPU-bound at the highest settings: 1600×900 native about 48 FPS (20.5 ms GPU); DLSS Quality via MetalFX 1067×600 → 1600×900 about 58 FPS (17.0 ms); with Retina mode, DLSS Balanced 1280×720 → 2560×1440 about 47 FPS (21.2 ms). No errors in the logs.",
-            "it": "Direct3D 12 su D3DMetal. Limitato dalla GPU alle impostazioni massime: 1600×900 nativo circa 48 FPS (20,5 ms di GPU); DLSS Qualità tramite MetalFX 1067×600 → 1600×900 circa 58 FPS (17,0 ms); con la modalità Retina, DLSS Bilanciato 1280×720 → 2560×1440 circa 47 FPS (21,2 ms). Nessun errore nei log."
+            "en": "Direct3D 12 on D3DMetal. GPU-bound at the highest settings: 1600×900 native about 48 FPS (20.5 ms GPU); DLSS Quality via MetalFX 1067×600 → 1600×900 about 58 FPS (17.0 ms); with Retina mode, DLSS at the Performance ratio 1280×720 → 2560×1440 about 47 FPS (21.2 ms). No errors in the logs.",
+            "it": "Direct3D 12 su D3DMetal. Limitato dalla GPU alle impostazioni massime: 1600×900 nativo circa 48 FPS (20,5 ms di GPU); DLSS Qualità tramite MetalFX 1067×600 → 1600×900 circa 58 FPS (17,0 ms); con la modalità Retina, DLSS al rapporto Prestazioni 1280×720 → 2560×1440 circa 47 FPS (21,2 ms). Nessun errore nei log."
+          },
+          "sources": [
+            {
+              "kind": "community",
+              "url": "https://github.com/fladnaG86/MACxus/issues/32"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mortal-kombat-1",
+      "title": "Mortal Kombat™ 1",
+      "store": "microsoft-store",
+      "storeId": "9N7271QN4SGB",
+      "reports": [
+        {
+          "id": "mortal-kombat-1-highball-gptk-d3dmetal-m1pro",
+          "result": "works",
+          "layer": "highball",
+          "layerVersion": "engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer",
+          "architecture": "x86_64-rosetta",
+          "macOS": "27.2.1",
+          "chip": "M1 Pro",
+          "macModel": "MacBook Pro (16-core GPU, 32 GB)",
+          "macxusVersion": "0.3.11 (main 34955e6) + #32 prototype",
+          "gameVersion": "1.0.17.0",
+          "runtimeVersion": "xodus-nexus-runtime-11.0-20261022-gf4adc821",
+          "graphics": {
+            "backend": "d3dmetal",
+            "version": "Game Porting Toolkit 3.0"
+          },
+          "testedAt": "2026-12-17",
+          "scope": [
+            "launch",
+            "menu",
+            "gameplay"
+          ],
+          "checks": {
+            "launch": "passed",
+            "gameplay": "passed",
+            "video": "unknown",
+            "audio": "passed",
+            "online": "unknown"
+          },
+          "controllers": [],
+          "requirements": [
+            {
+              "en": "Tested with the no-CrossOver prototype from #32 (not in a release yet): CrossOver was not installed; Highball took D3DMetal from Apple's Game Porting Toolkit 3.0.",
+              "it": "Provato con il prototipo senza CrossOver di #32 (non ancora in una release): CrossOver non era installato; Highball usava D3DMetal dal Game Porting Toolkit 3.0 di Apple."
+            },
+            {
+              "en": "Settings: borderless window at 1728×1117 with Wine's RetinaMode off (the per-game Retina resolution launch tool, separate PR); with RetinaMode on, borderless runs at 3456×2234 and uses about 7 GB more memory. Medium preset with textures High and anisotropic filtering x8, FSR 3 Balanced, VSync off, 60 FPS limit.",
+              "it": "Impostazioni: finestra senza bordi a 1728×1117 con RetinaMode di Wine disattivato (strumento di avvio Risoluzione Retina per gioco, PR separata); con RetinaMode attivo, la finestra senza bordi va a 3456×2234 e usa circa 7 GB di memoria in più. Preset Medio con texture Alte e filtro anisotropico x8, FSR 3 Bilanciato, VSync disattivato, limite 60 FPS."
+            },
+            {
+              "en": "Shaders: the game rebuilds its pipeline caches for about 77 s at every launch. D3DMetal does not keep the D3D12 driver pipeline library, so Unreal Engine discards its disk caches at startup. Do not set D3D12.PSO.DriverOptimizedDiskCache=0 in Engine.ini: the rebuild still runs, takes longer, and the game reports a disk cache error.",
+              "it": "Shader: il gioco ricostruisce le cache delle pipeline per circa 77 s a ogni avvio. D3DMetal non conserva la libreria di pipeline del driver D3D12, quindi Unreal Engine scarta le cache su disco all'avvio. Non impostare D3D12.PSO.DriverOptimizedDiskCache=0 in Engine.ini: la ricostruzione avviene comunque, dura di più e il gioco segnala un errore della cache su disco."
+            },
+            {
+              "en": "Upscaling: DLSS is not offered, even with D3DM_ENABLE_METALFX=1; XeSS does not work; FSR 3 works. Below the Medium preset, render resolution does not change the frame rate.",
+              "it": "Upscaling: DLSS non viene offerto, nemmeno con D3DM_ENABLE_METALFX=1; XeSS non funziona; FSR 3 funziona. Sotto il preset Medio, la risoluzione di rendering non cambia il frame rate."
+            },
+            {
+              "en": "DLC: owned fighters unlock with #40; the install dialog finds the add-ons from the Store catalog (separate PR).",
+              "it": "DLC: i lottatori posseduti si sbloccano con #40; la finestra di installazione trova i contenuti aggiuntivi dal catalogo dello Store (PR separata)."
+            },
+            {
+              "en": "Accessibility: the game reads on-screen text aloud through Windows speech synthesis; turn it off in the game's accessibility settings if unwanted.",
+              "it": "Accessibilità: il gioco legge ad alta voce il testo a schermo tramite la sintesi vocale di Windows; disattivala nelle impostazioni di accessibilità del gioco se non serve."
+            }
+          ],
+          "summary": {
+            "en": "Direct3D 12 (Unreal Engine 4) on D3DMetal. In-game benchmark at 1728×1117, medians: Low native 48 FPS; Medium native 43; High native 39; High FSR 3 Quality 45; Medium FSR 3 Quality 48; Medium FSR 3 Balanced 51; the recommended settings below 52 (lowest 5% of seconds 48). Played the tutorial and matches; owned DLC fighters selectable.",
+            "it": "Direct3D 12 (Unreal Engine 4) su D3DMetal. Benchmark interno a 1728×1117, mediane: Basso nativo 48 FPS; Medio nativo 43; Alto nativo 39; Alto FSR 3 Qualità 45; Medio FSR 3 Qualità 48; Medio FSR 3 Bilanciato 51; le impostazioni consigliate sotto 52 (5% dei secondi più lenti 48). Provati tutorial e incontri; lottatori DLC posseduti selezionabili."
           },
           "sources": [
             {

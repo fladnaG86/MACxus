@@ -13,8 +13,8 @@ Compare individual test configurations. No report overrides another or applies t
 
 | Result / details | Layer / version | macOS | Chip | Graphics | Tested scope |
 | --- | --- | --- | --- | --- | --- |
-| [⚠️ Works with limits](#en-age-of-empires-iii-de-highball-gptk-d3dmetal-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2 | M1 Pro | D3DMetal | Launch, Startup movies, Menu, Gameplay |
-| [⚠️ Works with limits](#en-age-of-empires-iii-de-highball-gptk-dxmt-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2 | M1 Pro | DXMT | Launch, Menu |
+| [⚠️ Works with limits](#en-age-of-empires-iii-de-highball-gptk-d3dmetal-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2.1 | M1 Pro | D3DMetal | Launch, Startup movies, Menu, Gameplay |
+| [⚠️ Works with limits](#en-age-of-empires-iii-de-highball-gptk-dxmt-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2.1 | M1 Pro | DXMT | Launch, Menu |
 
 <a id="en-age-of-empires-iii-de-highball-gptk-d3dmetal-m1pro"></a>
 ### ⚠️ Works with limits · Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer
@@ -25,7 +25,7 @@ Skirmish matches play at about 77 FPS (12.5 ms of GPU time per frame) with the s
 | --- | --- |
 | Layer/version | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer |
 | Architecture | x86&#95;64 / Rosetta |
-| macOS | 27.2 |
+| macOS | 27.2.1 |
 | Chip | M1 Pro |
 | Mac model / memory | MacBook Pro (16-core GPU, 32 GB) |
 | Graphics backend/version | D3DMetal Game Porting Toolkit 3.0 |
@@ -50,6 +50,7 @@ Controller tests: **not reported**.
 - Audio: on a stock install, music, AI chat lines and unit sounds loop and unit voices arrive late. The game streams its sounds from Game/Sound/Sound.bar, where every sound entry is scrambled, and unscrambling under Rosetta is slower than playback (a 0.5 s chunk took about 0.44 s to fill; one 2 s fill took 15 s), so Wine replays stale audio. The community 'Audio Bug Fix' mod (in-game mod browser) fixes effects and voices but not music and AI chat, which are still read from the archive. A local rebuild of Sound.bar from the mod's files, keeping each entry's offset and size and changing its archive flag from 2 (scrambled) to 0 (plain), fixed all of it: 0 of 8,709 buffer fills took over 100 ms. Keep the original archive; a game update replaces it.
 - Exit: quitting from the main menu closes the game; closing the window hangs until MACxus Stop. Wine's DirectSound HelBuflen setting has no effect on the audio problem.
 - Cloud saves: the first session downloaded 3 files from the Xbox cloud. Later launches stopped cloud sync with E&#95;GS&#95;CONTAINER&#95;NOT&#95;IN&#95;SYNC (0x8083000a): two save containers had local changes that were never uploaded while the cloud copy had changed, so the game continued with local saves only.
+- DLC: all owned civilizations unlock with #40 (owned add-ons reported as owned, listed and mounted). The game declares no RelatedProducts, so its add-ons are found from the Store catalog (#37). Cloud saves stay in sync with #41 (launch takes the cloud copy, exit uploads).
 
 **Evidence**
 
@@ -68,7 +69,7 @@ Starts, but menu text labels render broken and frame pacing is worse than with D
 | --- | --- |
 | Layer/version | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer |
 | Architecture | x86&#95;64 / Rosetta |
-| macOS | 27.2 |
+| macOS | 27.2.1 |
 | Chip | M1 Pro |
 | Mac model / memory | MacBook Pro (16-core GPU, 32 GB) |
 | Graphics backend/version | DXMT v0.81 (Sikarugir Template 1.0.31) |
@@ -105,8 +106,8 @@ Confronta le singole configurazioni provate. Nessun resoconto annulla gli altri 
 
 | Risultato / dettagli | Motore / versione | macOS | Chip | Grafica | Ambito provato |
 | --- | --- | --- | --- | --- | --- |
-| [⚠️ Funziona con limiti](#it-age-of-empires-iii-de-highball-gptk-d3dmetal-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2 | M1 Pro | D3DMetal | Avvio, Filmati iniziali, Menu, Gioco |
-| [⚠️ Funziona con limiti](#it-age-of-empires-iii-de-highball-gptk-dxmt-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2 | M1 Pro | DXMT | Avvio, Menu |
+| [⚠️ Funziona con limiti](#it-age-of-empires-iii-de-highball-gptk-d3dmetal-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2.1 | M1 Pro | D3DMetal | Avvio, Filmati iniziali, Menu, Gioco |
+| [⚠️ Funziona con limiti](#it-age-of-empires-iii-de-highball-gptk-dxmt-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2.1 | M1 Pro | DXMT | Avvio, Menu |
 
 <a id="it-age-of-empires-iii-de-highball-gptk-d3dmetal-m1pro"></a>
 ### ⚠️ Funziona con limiti · Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer
@@ -117,7 +118,7 @@ Le partite schermaglia girano a circa 77 FPS (12,5 ms di GPU per frame) con le i
 | --- | --- |
 | Motore/versione | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer |
 | Architettura | x86&#95;64 / Rosetta |
-| macOS | 27.2 |
+| macOS | 27.2.1 |
 | Chip | M1 Pro |
 | Modello Mac / memoria | MacBook Pro (16-core GPU, 32 GB) |
 | Backend grafico/versione | D3DMetal Game Porting Toolkit 3.0 |
@@ -142,6 +143,7 @@ Prove controller: **non riportate**.
 - Audio: con un'installazione standard musica, chat dell'IA e suoni delle unità vanno in loop e le voci delle unità arrivano in ritardo. Il gioco legge i suoni da Game/Sound/Sound.bar, dove ogni voce sonora è offuscata, e sotto Rosetta la decodifica è più lenta della riproduzione (un blocco di 0,5 s richiedeva circa 0,44 s; un riempimento di 2 s ne ha richiesti 15), quindi Wine ripete audio vecchio. La mod della community 'Audio Bug Fix' (browser delle mod nel gioco) corregge effetti e voci ma non musica e chat dell'IA, che vengono ancora lette dall'archivio. Una ricostruzione locale di Sound.bar dai file della mod, mantenendo offset e dimensione di ogni voce e cambiando il flag d'archivio da 2 (offuscato) a 0 (in chiaro), ha risolto tutto: 0 riempimenti su 8.709 hanno superato 100 ms. Conservare l'archivio originale; un aggiornamento del gioco lo sostituisce.
 - Uscita: uscire dal menu principale chiude il gioco; chiudere la finestra lo blocca finché non si usa Stop in MACxus. L'impostazione DirectSound HelBuflen di Wine non ha effetto sul problema audio.
 - Salvataggi cloud: la prima sessione ha scaricato 3 file dal cloud Xbox. Gli avvii successivi hanno interrotto la sincronizzazione con E&#95;GS&#95;CONTAINER&#95;NOT&#95;IN&#95;SYNC (0x8083000a): due contenitori avevano modifiche locali mai caricate mentre la copia cloud era cambiata, quindi il gioco ha continuato solo con salvataggi locali.
+- DLC: tutte le civiltà possedute si sbloccano con #40 (contenuti aggiuntivi posseduti segnalati come posseduti, elencati e montati). Il gioco non dichiara RelatedProducts, quindi i suoi contenuti aggiuntivi vengono trovati dal catalogo dello Store (#37). I salvataggi cloud restano sincronizzati con #41 (l'avvio prende la copia cloud, l'uscita la carica).
 
 **Fonti**
 
@@ -160,7 +162,7 @@ Si avvia, ma le etichette di testo dei menu sono visualizzate male e il ritmo de
 | --- | --- |
 | Motore/versione | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer |
 | Architettura | x86&#95;64 / Rosetta |
-| macOS | 27.2 |
+| macOS | 27.2.1 |
 | Chip | M1 Pro |
 | Modello Mac / memoria | MacBook Pro (16-core GPU, 32 GB) |
 | Backend grafico/versione | DXMT v0.81 (Sikarugir Template 1.0.31) |

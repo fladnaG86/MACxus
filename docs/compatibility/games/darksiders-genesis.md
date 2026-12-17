@@ -13,9 +13,9 @@ Compare individual test configurations. No report overrides another or applies t
 
 | Result / details | Layer / version | macOS | Chip | Graphics | Tested scope |
 | --- | --- | --- | --- | --- | --- |
-| [✅ Works (reported)](#en-darksiders-genesis-highball-gptk-d3dmetal-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2 | M1 Pro | D3DMetal | Launch, Menu, Gameplay, Controller input |
-| [✅ Works (reported)](#en-darksiders-genesis-highball-gptk-dxmt-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2 | M1 Pro | DXMT | Launch, Gameplay |
-| [❌ Fails](#en-darksiders-genesis-highball-gptk-dxvk-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2 | M1 Pro | DXVK | Launch, Gameplay |
+| [✅ Works (reported)](#en-darksiders-genesis-highball-gptk-d3dmetal-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2.1 | M1 Pro | D3DMetal | Launch, Menu, Gameplay, Controller input |
+| [✅ Works (reported)](#en-darksiders-genesis-highball-gptk-dxmt-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2.1 | M1 Pro | DXMT | Launch, Gameplay |
+| [❌ Fails](#en-darksiders-genesis-highball-gptk-dxvk-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2.1 | M1 Pro | DXVK | Launch, Gameplay |
 
 <a id="en-darksiders-genesis-highball-gptk-d3dmetal-m1pro"></a>
 ### ✅ Works (reported) · Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer
@@ -26,7 +26,7 @@ Steady 60 FPS with the 60 FPS cap and VSync on, about 11 ms of GPU time per fram
 | --- | --- |
 | Layer/version | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer |
 | Architecture | x86&#95;64 / Rosetta |
-| macOS | 27.2 |
+| macOS | 27.2.1 |
 | Chip | M1 Pro |
 | Mac model / memory | MacBook Pro (16-core GPU, 32 GB) |
 | Graphics backend/version | D3DMetal Game Porting Toolkit 3.0 |
@@ -71,7 +71,7 @@ Steady 60 FPS with the same cap and settings, about 10.6 ms of GPU time per fram
 | --- | --- |
 | Layer/version | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer |
 | Architecture | x86&#95;64 / Rosetta |
-| macOS | 27.2 |
+| macOS | 27.2.1 |
 | Chip | M1 Pro |
 | Mac model / memory | MacBook Pro (16-core GPU, 32 GB) |
 | Graphics backend/version | DXMT v0.81 (Sikarugir Template 1.0.31) |
@@ -112,7 +112,7 @@ Launches and creates a Direct3D 11 device on the M1 Pro through MoltenVK, but ga
 | --- | --- |
 | Layer/version | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer |
 | Architecture | x86&#95;64 / Rosetta |
-| macOS | 27.2 |
+| macOS | 27.2.1 |
 | Chip | M1 Pro |
 | Mac model / memory | MacBook Pro (16-core GPU, 32 GB) |
 | Graphics backend/version | DXVK 1.10.3 async (Sikarugir) with MoltenVK 1.4.1 |
@@ -150,9 +150,9 @@ Confronta le singole configurazioni provate. Nessun resoconto annulla gli altri 
 
 | Risultato / dettagli | Motore / versione | macOS | Chip | Grafica | Ambito provato |
 | --- | --- | --- | --- | --- | --- |
-| [✅ Funziona (segnalato)](#it-darksiders-genesis-highball-gptk-d3dmetal-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2 | M1 Pro | D3DMetal | Avvio, Menu, Gioco, Input controller |
-| [✅ Funziona (segnalato)](#it-darksiders-genesis-highball-gptk-dxmt-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2 | M1 Pro | DXMT | Avvio, Gioco |
-| [❌ Non funziona](#it-darksiders-genesis-highball-gptk-dxvk-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2 | M1 Pro | DXVK | Avvio, Gioco |
+| [✅ Funziona (segnalato)](#it-darksiders-genesis-highball-gptk-d3dmetal-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2.1 | M1 Pro | D3DMetal | Avvio, Menu, Gioco, Input controller |
+| [✅ Funziona (segnalato)](#it-darksiders-genesis-highball-gptk-dxmt-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2.1 | M1 Pro | DXMT | Avvio, Gioco |
+| [❌ Non funziona](#it-darksiders-genesis-highball-gptk-dxvk-m1pro) | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer | 27.2.1 | M1 Pro | DXVK | Avvio, Gioco |
 
 <a id="it-darksiders-genesis-highball-gptk-d3dmetal-m1pro"></a>
 ### ✅ Funziona (segnalato) · Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer
@@ -163,7 +163,7 @@ Confronta le singole configurazioni provate. Nessun resoconto annulla gli altri 
 | --- | --- |
 | Motore/versione | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer |
 | Architettura | x86&#95;64 / Rosetta |
-| macOS | 27.2 |
+| macOS | 27.2.1 |
 | Chip | M1 Pro |
 | Modello Mac / memoria | MacBook Pro (16-core GPU, 32 GB) |
 | Backend grafico/versione | D3DMetal Game Porting Toolkit 3.0 |
@@ -208,7 +208,7 @@ Report ID: `darksiders-genesis-highball-gptk-d3dmetal-m1pro`
 | --- | --- |
 | Motore/versione | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer |
 | Architettura | x86&#95;64 / Rosetta |
-| macOS | 27.2 |
+| macOS | 27.2.1 |
 | Chip | M1 Pro |
 | Modello Mac / memoria | MacBook Pro (16-core GPU, 32 GB) |
 | Backend grafico/versione | DXMT v0.81 (Sikarugir Template 1.0.31) |
@@ -249,7 +249,7 @@ Si avvia e crea un dispositivo Direct3D 11 sull'M1 Pro tramite MoltenVK, ma non 
 | --- | --- |
 | Motore/versione | Highball engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer |
 | Architettura | x86&#95;64 / Rosetta |
-| macOS | 27.2 |
+| macOS | 27.2.1 |
 | Chip | M1 Pro |
 | Modello Mac / memoria | MacBook Pro (16-core GPU, 32 GB) |
 | Backend grafico/versione | DXVK 1.10.3 async (Sikarugir) with MoltenVK 1.4.1 |
