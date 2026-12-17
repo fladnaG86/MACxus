@@ -1104,10 +1104,11 @@ async function prepareGameLaunch(id: string): Promise<void> {
       environment.XODUS_SOCKET = serviceSession.socketPath;
       environment.XODUS_BRIDGE_PORT = String(serviceSession.bridgePort);
       environment.XODUS_BRIDGE_KEY = serviceSession.bridgeKey;
-      // Launch takes the cloud copy, exit uploads. 'auto' refused to pick a side
-      // when an exit-time upload was cut short, then kept cloud saves off for
-      // every later launch; a fresh start now replaces an interrupted exit.
-      environment.XODUS_SAVE_SYNC = 'download';
+      // 'newest' (xgameruntime-save-sync-newest.patch): a container changed on
+      // both sides keeps the newer copy. 'auto' refused it and kept cloud saves
+      // off after an interrupted exit upload; 'download' would replace a newer
+      // local save with the older cloud copy.
+      environment.XODUS_SAVE_SYNC = 'newest';
       addGameLog('Xbox cloud save preview is enabled. Saves may download from and upload to the account cloud.');
       // The Highball wrapper stages it in the launch view, as the runtime's wine-launcher does on Linux.
       const playFabProxy = path.join(path.dirname(wine), '..', 'share', 'xodus-nexus', 'compat', 'PlayFabGameSave.dll');
