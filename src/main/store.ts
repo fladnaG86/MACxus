@@ -87,7 +87,7 @@ export class StateStore {
   }
 
   async setSettings(patch: Partial<Settings>): Promise<Settings> {
-    if (patch.language !== undefined && patch.language !== 'en' && patch.language !== 'it') throw new Error('Unsupported interface language.');
+    if (patch.language !== undefined && patch.language !== 'en' && patch.language !== 'it' && patch.language !== 'es') throw new Error('Unsupported interface language.');
     if (patch.downloadLimitMiB !== undefined) downloadLimitKiB(patch.downloadLimitMiB);
     this.state.settings = { ...this.state.settings, ...patch };
     await this.save();
