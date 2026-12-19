@@ -44,7 +44,7 @@ import { createDiagnosticReport, reportSystemInfo, saveDiagnosticReport, validat
 import { queryGameUpdate } from './game-updates.js';
 import { DownloadProgress, PROGRESS_PREFIX } from './download-progress.js';
 import { DownloadCleanup } from './download-cleanup.js';
-import { InstallQueue, assertActivityCompatible, assertInstallDestination, canonicalInstallPath, installPathsOverlap } from './install-queue.js';
+import { InstallQueue, assertActivityCompatible, assertInstallDestination, canonicalInstallPath, installLocks, installPathsOverlap } from './install-queue.js';
 import { GameDisplayBlocker } from './game-display.js';
 import { GameShortcuts, shortcutArguments, shortcutInstanceData, shortcutInstanceRequest, type ShortcutDestination } from './game-shortcuts.js';
 import { ShortcutLaunch } from './shortcut-launch.js';
@@ -624,11 +624,11 @@ async function prepareInstall(request: InstallRequest, updateGame?: Game, conten
   const activeTasks = store.downloads.filter(task => ['running', 'queued', 'paused'].includes(task.status));
   if (activeTasks.length >= 100) throw Error('The install queue is full. Cancel an installation before adding another.');
   if (activeTasks.some(task => task.productId === productId)) throw Error('This game is already in the install queue.');
-  const destination = await assertInstallDestination(request.destination.trim(), [
-    ...activeTasks.map(task => task.destination),
-    ...store.games.filter(game => game.id !== updateGame?.id && game.id !== content?.game.id).map(game => game.path),
-    app.getPath('userData'), store.settings.runtimeRoot,
-  ]);
+  const destination = await assertInstallDestination(request.destination.trim(), installLocks({
+    active: activeTasks.map(task => task.destination),
+    games: store.games.filter(game => game.id !== updateGame?.id && game.id !== content?.game.id).map(game => game.path),
+    userData: app.getPath('userData'), runtimeRoot: store.settings.runtimeRoot, managedContent: Boolean(content),
+  }));
   await assertStorageForInstall(destination, content?.pkg.downloadBytes);
   if (updateGame) {
     const actual = await fs.realpath(destination);
