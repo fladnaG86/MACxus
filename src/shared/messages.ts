@@ -668,7 +668,15 @@ export const italianMessages = {
   "Credentials are stored.": "Le credenziali sono memorizzate.",
   "The backend is included with MACxus. Git, Rust and protoc are not needed to sign in or play.": "Il backend è incluso in MACxus. Git, Rust e protoc non servono per accedere o giocare.",
   "Included with MACxus": "Incluso in MACxus",
-  "Building from source is only needed for backend development. The included backend is ready to use.": "La compilazione dal sorgente serve solo per sviluppare il backend. Il backend incluso è pronto all’uso."
+  "Building from source is only needed for backend development. The included backend is ready to use.": "La compilazione dal sorgente serve solo per sviluppare il backend. Il backend incluso è pronto all’uso.",
+  "Recorded on this Mac. Xbox has no time played for this game.": "Registrato su questo Mac. Xbox non ha tempo di gioco per questo titolo.",
+  "On this Mac": "Su questo Mac",
+  "Recorded on this Mac.": "Registrato su questo Mac.",
+  "Recorded on this Mac. Xbox time played could not be loaded.": "Registrato su questo Mac. Non è stato possibile caricare il tempo di gioco Xbox.",
+  "Time played": "Tempo di gioco",
+  "The game has exited.": "Il gioco è terminato.",
+  "The game was stopped. Forced shutdown may leave unsynchronized saves.": "Il gioco è stato interrotto. La chiusura forzata può lasciare salvataggi non sincronizzati.",
+  "Xodus is running; waiting for the game window…": "Xodus è in esecuzione; in attesa della finestra del gioco…"
 } as const;
 
 export type MessageKey = keyof typeof italianMessages;

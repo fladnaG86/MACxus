@@ -127,6 +127,14 @@ export interface Game {
     encryptedTarget: boolean;
   };
   addedAt: string;
+  /** Sessions launched from this Mac; the fallback when Xbox has no activity for the game. */
+  localPlay?: LocalPlayRecord;
+}
+
+export interface LocalPlayRecord {
+  lastPlayed: string;
+  minutesPlayed: number;
+  sessions: number;
 }
 
 export interface GameLaunchOptions {
@@ -368,6 +376,9 @@ export interface GameActivity {
   minutesPlayed?: number;
   lastPlayed?: string;
   partial?: boolean;
+  /** Where each value came from: Xbox, or sessions recorded on this Mac. */
+  minutesSource?: 'xbox' | 'local';
+  lastPlayedSource?: 'xbox' | 'local';
 }
 
 export interface GameAchievement {
