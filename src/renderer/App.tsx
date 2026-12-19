@@ -7,7 +7,7 @@ import {
   LoaderCircle, LogIn, MoreHorizontal, PackageCheck, Pause, Play, Plus, RefreshCw, Rocket, Search, Settings2,
   Store, Terminal, Trash2, X,
 } from 'lucide-react';
-import type { AccountLibraryPage, AppSnapshot, CatalogProduct, CatalogSearchResult, DiagnosticLog, Game, GameContentPlan, GameLaunchOptions, Page, Settings } from '../shared/types';
+import type { AccountLibraryPage, AppSnapshot, CatalogProduct, CatalogSearchResult, DiagnosticLog, Game, GameContentItem, GameContentPlan, GameLaunchOptions, Page, Settings } from '../shared/types';
 import { estimateTimeRemaining } from '../shared/utils';
 import { nexusRuntimeUpdateAvailable, runtimeDisplay } from '../shared/runtime-display';
 import { subscriptionBadge } from '../shared/subscription';
@@ -589,13 +589,23 @@ function AccountGamesForUser(props: AccountGamesProps) {
   return <AccountGames key={`${data.auth.username}:${data.auth.stored}:${data.auth.running}:${data.settings.market}:${data.backend.binaryPath}`} {...props} />;
 }
 
-export function ContentList({ plan, disabled, pending, install }: { plan: GameContentPlan; disabled: boolean; pending?: string; install: (id: string) => void }) {
+/** A content item that can be queued now: licensed, a verified package, not already queued. */
+export function contentSelectable(item: GameContentItem, queued?: ReadonlySet<string>): boolean {
+  return Boolean(item.access) && ['available', 'installed'].includes(item.status) && !queued?.has(item.productId);
+}
+
+export function ContentList({ plan, disabled, pending, install, selected, toggle, queued }: { plan: GameContentPlan; disabled: boolean; pending?: string; install: (id: string) => void;
+  selected?: ReadonlySet<string>; toggle?: (id: string) => void; queued?: ReadonlySet<string> }) {
   const { t, localize } = useI18n();
-  return <div className="content-list">{plan.items.length ? plan.items.map(item => <article key={item.productId}>
-    <div><strong title={item.title}>{item.title}</strong><small>{item.access === 'owned' ? t("Owned") : item.access === 'gamepass' ? 'Game Pass' : t("License not verified")} · {item.status === 'installed' ? t("Installed") : item.status === 'available' ? t("Not installed") : item.status === 'unsupported' ? t("Unsupported package") : t("Unavailable")}</small>
+  return <div className="content-list">{plan.items.length ? plan.items.map(item => {
+    const inQueue = queued?.has(item.productId) === true;
+    const selectable = !disabled && !pending && contentSelectable(item, queued);
+    return <article key={item.productId} className={selected?.has(item.productId) ? 'selected' : undefined}>
+    {toggle ? <input type="checkbox" aria-label={t("Select {value0}", { value0: item.title })} checked={selectable && selected?.has(item.productId) === true} disabled={!selectable} onChange={() => toggle(item.productId)} /> : null}
+    <div><strong title={item.title}>{item.title}</strong><small>{item.access === 'owned' ? t("Owned") : item.access === 'gamepass' ? 'Game Pass' : t("License not verified")} · {inQueue ? t("In Install Queue") : item.status === 'installed' ? t("Installed") : item.status === 'available' ? t("Not installed") : item.status === 'unsupported' ? t("Unsupported package") : t("Unavailable")}</small>
       {item.downloadBytes ? <small>{t("Download:")}{' '}{(item.downloadBytes / 1024 ** 2).toFixed(1)} MiB</small> : null}<small>{localize(item.note)}</small></div>
-    <button className="secondary" disabled={disabled || Boolean(pending) || !item.access || !['available', 'installed'].includes(item.status)} onClick={() => install(item.productId)}><Download />{pending === item.productId ? t("Preparing…") : item.status === 'installed' ? t("Repair") : t("Install")}</button>
-  </article>) : <p>{t("No related content packages are declared by this game.")}</p>}</div>;
+    <button className="secondary" disabled={disabled || Boolean(pending) || inQueue || !item.access || !['available', 'installed'].includes(item.status)} onClick={() => install(item.productId)}><Download />{pending === item.productId ? t("Preparing…") : item.status === 'installed' ? t("Repair") : t("Install")}</button>
+  </article>; }) : <p>{t("No related content packages are declared by this game.")}</p>}</div>;
 }
 
 function GameContentDialog({ game, data, close, toast }: { game: Game; data: AppSnapshot; close: () => void; toast: (value: Toast) => void }) {
@@ -606,9 +616,14 @@ function GameContentDialog({ game, data, close, toast }: { game: Game; data: App
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState<string>();
   const [revision, setRevision] = useState(0);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
   const queue = data.downloads.filter(task => task.kind === 'content' && task.gameId === game.id);
   const queueState = queue.map(task => task.id + ':' + task.status).join(',');
-  const busy = data.downloads.some(task => ['running', 'paused', 'queued'].includes(task.status)) || Boolean(data.gameOperation && ['preparing', 'running', 'stopping'].includes(data.gameOperation.status));
+  const queued = new Set(queue.filter(task => ['running', 'paused', 'queued'].includes(task.status)).map(task => task.productId));
+  // Content joins the install queue behind other downloads; only a running game
+  // blocks changes to its files.
+  const busy = Boolean(data.gameOperation && ['preparing', 'running', 'stopping'].includes(data.gameOperation.status));
+  const disabled = busy || !data.backend.capabilities.streaming || plan?.runtimeSupported === false;
   useEffect(() => {
     let cancelled = false;
     setLoading(true); setError(undefined); setPlan(undefined);
@@ -617,6 +632,12 @@ function GameContentDialog({ game, data, close, toast }: { game: Game; data: App
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [game.id, data.auth.username, data.auth.stored, data.auth.running, data.backend.binaryPath, data.settings.market, revision, queueState]);
+  // Pre-select everything not installed yet; repairs stay opt-in.
+  const planState = plan ? plan.checkedAt + plan.items.map(item => item.productId + ':' + item.status).join(',') : '';
+  useEffect(() => { setSelected(new Set(plan?.items.filter(item => item.status === 'available' && contentSelectable(item, queued)).map(item => item.productId) ?? [])); }, [planState]);
+  const picked = plan?.items.filter(item => selected.has(item.productId) && contentSelectable(item, queued)) ?? [];
+  const pickable = plan?.items.filter(item => contentSelectable(item, queued)) ?? [];
+  function toggle(id: string) { setSelected(value => { const next = new Set(value); if (next.has(id)) next.delete(id); else next.add(id); return next; }); }
   async function install(id: string) {
     const item = plan?.items.find(item => item.productId === id);
     if (!item || !await confirm({ title: t("{value0} {value1}?", { value0: item.status === 'installed' ? t("Repair") : t("Install"), value1: item.title }), message: t("This downloads licensed content into a separate managed folder. Close the game first."), confirmLabel: item.status === 'installed' ? t("Repair") : t("Install") })) return;
@@ -625,13 +646,33 @@ function GameContentDialog({ game, data, close, toast }: { game: Game; data: App
     catch (error) { setError(errorMessage(error)); }
     finally { setPending(undefined); }
   }
+  async function installSelected() {
+    if (!picked.length) return;
+    const bytes = picked.reduce((sum, item) => sum + (item.downloadBytes ?? 0), 0);
+    if (!await confirm({ title: t("Install {value0} items?", { value0: String(picked.length) }), message: `${t("This downloads licensed content into a separate managed folder. Close the game first.")} ${t("Download:")} ${(bytes / 1024 ** 2).toFixed(1)} MiB`, confirmLabel: t("Install") })) return;
+    setPending('selection'); setError(undefined);
+    try {
+      const result = await window.launcher.installGameContents(game.id, picked.map(item => item.productId));
+      if (result.queued.length) toast({ kind: 'success', message: t("{value0} items added to Install Queue.", { value0: String(result.queued.length) }) });
+      if (result.failed.length) {
+        const titles = new Map(plan?.items.map(item => [item.productId, item.title]));
+        setError(result.failed.map(entry => `${titles.get(entry.productId) ?? entry.productId}: ${localize(entry.error)}`).join('\n'));
+      }
+    } catch (error) { setError(errorMessage(error)); }
+    finally { setPending(undefined); }
+  }
   return <div className="dialog-backdrop" onMouseDown={event => { if (event.target === event.currentTarget && !pending) close(); }}><section className="game-dialog content-dialog" role="dialog" aria-modal="true" aria-label={t("Content for {value0}", { value0: game.title })}>
     <h2>{t("Manage content")}</h2><p>{game.title}</p><p>{t("Only verified licensed PC content can be installed. Content stays separate from the base game. Restart the game after installation. Requires a runtime with Store content support.")}</p>
     {loading ? <p role="status"><LoaderCircle className="spin" />{t("Checking account licenses and packages…")}</p> : null}
-    {error ? <p role="alert" className="error-text">{localize(error)}</p> : null}
+    {error ? <p role="alert" className="error-text content-errors">{localize(error)}</p> : null}
     {plan?.runtimeSupported === false ? <p className="error-text">{t("Update the Nexus runtime in Settings before installing related content.")}</p> : null}
-    {plan && !loading ? <ContentList plan={plan} disabled={busy || !data.backend.capabilities.streaming || plan.runtimeSupported === false} pending={pending} install={id => { void install(id); }} /> : null}
-    {queue.some(task => ['running', 'paused', 'queued'].includes(task.status)) ? <p>{t("Content download is in Install Queue. Pause, resume or cancel it there.")}</p> : null}
+    {plan && !loading && pickable.length > 1 ? <div className="content-select-bar">
+      <button type="button" className="secondary" disabled={disabled || Boolean(pending)} onClick={() => setSelected(new Set(pickable.map(item => item.productId)))}>{t("Select all")}</button>
+      <button type="button" className="secondary" disabled={disabled || Boolean(pending)} onClick={() => setSelected(new Set())}>{t("Select none")}</button>
+      <button type="button" className="primary" disabled={disabled || Boolean(pending) || !picked.length} onClick={() => { void installSelected(); }}><Download />{pending === 'selection' ? t("Preparing…") : t("Install selected ({value0})", { value0: String(picked.length) })}</button>
+    </div> : null}
+    {plan && !loading ? <ContentList plan={plan} disabled={disabled} pending={pending} install={id => { void install(id); }} selected={selected} toggle={pickable.length > 1 ? toggle : undefined} queued={queued} /> : null}
+    {queued.size ? <p>{t("Content download is in Install Queue. Pause, resume or cancel it there.")}</p> : null}
     <div className="dialog-actions"><button className="secondary" disabled={loading || Boolean(pending)} onClick={() => setRevision(value => value + 1)}><RefreshCw />{t("Refresh")}</button><button className="secondary" disabled={Boolean(pending)} data-gamepad-cancel onClick={close}>{t("Close")}</button></div>
   </section></div>;
 }

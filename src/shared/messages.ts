@@ -668,7 +668,23 @@ export const italianMessages = {
   "Credentials are stored.": "Le credenziali sono memorizzate.",
   "The backend is included with MACxus. Git, Rust and protoc are not needed to sign in or play.": "Il backend è incluso in MACxus. Git, Rust e protoc non servono per accedere o giocare.",
   "Included with MACxus": "Incluso in MACxus",
-  "Building from source is only needed for backend development. The included backend is ready to use.": "La compilazione dal sorgente serve solo per sviluppare il backend. Il backend incluso è pronto all’uso."
+  "Building from source is only needed for backend development. The included backend is ready to use.": "La compilazione dal sorgente serve solo per sviluppare il backend. Il backend incluso è pronto all’uso.",
+  "Add-ons": "Contenuti aggiuntivi",
+  "Owned add-ons are queued after the game finishes installing. You can also install them later from Manage content.": "I contenuti aggiuntivi posseduti vengono messi in coda al termine dell'installazione del gioco. Puoi installarli anche pi\u00f9 tardi da Gestisci contenuti.",
+  "Select all": "Seleziona tutto",
+  "Select none": "Deseleziona tutto",
+  "Add-ons were not queued. Install them from Manage content.": "I contenuti aggiuntivi non sono stati messi in coda. Installali da Gestisci contenuti.",
+  "Select {value0}": "Seleziona {value0}",
+  "Install {value0} items?": "Installare {value0} elementi?",
+  "{value0} items added to Install Queue.": "{value0} elementi aggiunti alla coda installazioni.",
+  "Install selected ({value0})": "Installa selezionati ({value0})",
+  "Install-time licensing is checked again by Xodus.": "Xodus verifica di nuovo la licenza durante l'installazione.",
+  "No active account license was verified.": "Nessuna licenza attiva dell'account è stata verificata.",
+  "No unambiguous related PC MSIXVC content package was verified.": "Non è stato verificato un pacchetto di contenuti PC MSIXVC correlato univoco.",
+  "Installed. The runtime verifies the license when requested.": "Installato. Il runtime verifica la licenza quando richiesto.",
+  "Installed files retained, but no active account license was verified.": "File installati conservati, ma nessuna licenza attiva dell'account è stata verificata.",
+  "No supported licensed content package was verified.": "Non è stato verificato alcun pacchetto di contenuti con licenza supportato.",
+  "This game is already in the install queue.": "Questo gioco è già nella coda installazioni.",
 } as const;
 
 export type MessageKey = keyof typeof italianMessages;
@@ -805,5 +821,5 @@ export const legacyMessages: Record<string, MessageKey> = {
   "Checking account status…": "Checking account status…",
   "Git, Cargo, Rust, or protoc is missing. Check the build dependencies in Settings.": "Git, Cargo, Rust, or protoc is missing. Check the build dependencies in Settings.",
   "No validated backend is installed.": "No validated backend is installed.",
-  "Credentials are stored.": "Credentials are stored."
+  "Credentials are stored.": "Credentials are stored.",
 };

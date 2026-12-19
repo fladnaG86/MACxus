@@ -1,17 +1,20 @@
 import { useI18n } from './i18n';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import type { InstallPlan, InstallRequest } from '../shared/types';
+import type { InstallAddOn, InstallPlan, InstallRequest } from '../shared/types';
 import { StoragePicker } from './StoragePicker';
 import { PackageSize } from './PackageSize';
-import { startConfirmedInstall } from './package-install-flow';
+import { startConfirmedInstall, type InstallSelection } from './package-install-flow';
 
 type Install = (request: InstallRequest) => Promise<string | undefined>;
 const InstallContext = createContext<Install>(async () => { throw Error('Installation dialog is unavailable.'); });
 export const usePackageInstall = () => useContext(InstallContext);
 
-export function PackageDialog({ plan, choose }: { plan: InstallPlan; choose: (id?: string) => void }) {
+export function PackageDialog({ plan, addOns = [], choose }: { plan: InstallPlan; addOns?: InstallAddOn[]; choose: (selection?: InstallSelection) => void }) {
   const { t } = useI18n();
   const [selected, setSelected] = useState(plan.status === 'ready' ? plan.choices.find(item => item.supported)?.contentId ?? '' : '');
+  // Every owned add-on starts selected, as in the Xbox app's install prompt.
+  const [picked, setPicked] = useState(() => new Set(addOns.map(item => item.productId)));
+  const toggle = (id: string) => setPicked(current => { const next = new Set(current); if (next.has(id)) next.delete(id); else next.add(id); return next; });
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') choose(); };
     window.addEventListener('keydown', onKey);
@@ -25,8 +28,17 @@ export function PackageDialog({ plan, choose }: { plan: InstallPlan; choose: (id
         <input type="radio" name="install-package" value={item.contentId} disabled={!item.supported} checked={selected === item.contentId} onChange={() => setSelected(item.contentId)} />
         <span><strong>{item.title}</strong><PackageSize value={item.size} /><small>{item.platform || t("Unknown platform")} · {item.packageFormat || t("Unknown format")}{item.kind === 'GameAddOn' ? t(" · Add-on") : ''}{!item.supported ? t(" · Unsupported") : ''}</small><small>{t("Store ID")}{' '}{item.productId}</small><small className="package-content-id">{t("Package")}{' '}{item.contentId}</small></span>
       </label>)}</div>
+      {addOns.length ? <fieldset className="package-addons">
+        <legend>{t("Add-ons")}</legend>
+        <p className="fine-print">{t("Owned add-ons are queued after the game finishes installing. You can also install them later from Manage content.")}</p>
+        <div className="package-addon-actions"><button type="button" className="secondary" onClick={() => setPicked(new Set(addOns.map(item => item.productId)))}>{t("Select all")}</button><button type="button" className="secondary" onClick={() => setPicked(new Set())}>{t("Select none")}</button></div>
+        <div className="package-choices">{addOns.map(item => <label className="package-choice" key={item.productId}>
+          <input type="checkbox" checked={picked.has(item.productId)} onChange={() => toggle(item.productId)} />
+          <span><strong>{item.title}</strong><PackageSize value={item.downloadBytes ? { downloadBytes: item.downloadBytes } : undefined} /><small>{t("Store ID")}{' '}{item.productId}</small></span>
+        </label>)}</div>
+      </fieldset> : null}
       <p className="fine-print">{t("Microsoft Store estimates. Actual sizes can change with updates and selected content.")}</p>
-      <div className="dialog-actions"><button className="secondary" data-gamepad-cancel onClick={() => choose()}>{t("Cancel")}</button><button className="primary" disabled={!selected} onClick={() => choose(selected)}>{t("Install selected package")}</button></div>
+      <div className="dialog-actions"><button className="secondary" data-gamepad-cancel onClick={() => choose()}>{t("Cancel")}</button><button className="primary" disabled={!selected} onClick={() => choose(addOns.length ? { contentId: selected, addOns: addOns.map(item => item.productId).filter(id => picked.has(id)) } : selected)}>{t("Install selected package")}</button></div>
     </section>
   </div>;
 }
@@ -51,13 +63,13 @@ export function PackageInstallProvider({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const [storage, setStorage] = useState<string>();
   const pendingStorage = useRef<((root?: string) => void)>();
-  const [plan, setPlan] = useState<InstallPlan>();
-  const pending = useRef<((id?: string) => void)>();
+  const [plan, setPlan] = useState<{ plan: InstallPlan; addOns: InstallAddOn[] }>();
+  const pending = useRef<((selection?: InstallSelection) => void)>();
   const busy = useRef(false);
   const mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; pending.current?.(); pendingStorage.current?.(); }; }, []);
   function chooseStorage(root?: string) { pendingStorage.current?.(root); pendingStorage.current = undefined; setStorage(undefined); }
-  function choose(id?: string) { pending.current?.(id); pending.current = undefined; setPlan(undefined); }
+  function choose(selection?: InstallSelection) { pending.current?.(selection); pending.current = undefined; setPlan(undefined); }
   const install: Install = async request => {
     if (busy.current) throw Error(t("Finish the current package selection first."));
     busy.current = true;
@@ -75,8 +87,8 @@ export function PackageInstallProvider({ children }: { children: ReactNode }) {
       // Even one verified package needs confirmation before downloading, so
       // its published estimates (or unavailable sizes) can be reviewed first.
       return await startConfirmedInstall(request, window.launcher,
-        result => new Promise<string | undefined>(resolve => { pending.current = resolve; setPlan(result); }), () => mounted.current, t);
+        (result, addOns) => new Promise<InstallSelection | undefined>(resolve => { pending.current = resolve; setPlan({ plan: result, addOns }); }), () => mounted.current, t);
     } finally { busy.current = false; }
   };
-  return <InstallContext.Provider value={install}>{children}{plan ? <PackageDialog plan={plan} choose={choose} /> : null}{storage ? <StorageDialog installRoot={storage} choose={chooseStorage} /> : null}</InstallContext.Provider>;
+  return <InstallContext.Provider value={install}>{children}{plan ? <PackageDialog plan={plan.plan} addOns={plan.addOns} choose={choose} /> : null}{storage ? <StorageDialog installRoot={storage} choose={chooseStorage} /> : null}</InstallContext.Provider>;
 }
