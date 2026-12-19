@@ -522,6 +522,8 @@ export const italianMessages = {
   "Installing the Highball engine…": "Installazione del motore Highball…",
   " {value0} of {value1}": " {value0} di {value1}",
   "Install Highball engine": "Installa motore Highball",
+  "Add Highball renderers": "Aggiungi i renderer di Highball",
+  "Optional renderers (DXMT, DXVK) are not installed yet. Choose one per game with CX_GRAPHICS_BACKEND=dxmt or =dxvk in its launch options.": "I renderer opzionali (DXMT, DXVK) non sono ancora installati. Scegline uno per gioco con CX_GRAPHICS_BACKEND=dxmt o =dxvk nelle opzioni di avvio.",
   "Installation dialog is unavailable.": "La finestra di installazione non è disponibile.",
   "Choose files to install": "Scegli i file da installare",
   "Choose the package you want to install from this Store offer. Xodus checks your license before downloading.": "Scegli il pacchetto da installare da questa offerta Store. Xodus verifica la licenza prima del download.",
@@ -668,7 +670,11 @@ export const italianMessages = {
   "Credentials are stored.": "Le credenziali sono memorizzate.",
   "The backend is included with MACxus. Git, Rust and protoc are not needed to sign in or play.": "Il backend è incluso in MACxus. Git, Rust e protoc non servono per accedere o giocare.",
   "Included with MACxus": "Incluso in MACxus",
-  "Building from source is only needed for backend development. The included backend is ready to use.": "La compilazione dal sorgente serve solo per sviluppare il backend. Il backend incluso è pronto all’uso."
+  "Building from source is only needed for backend development. The included backend is ready to use.": "La compilazione dal sorgente serve solo per sviluppare il backend. Il backend incluso è pronto all’uso.",
+  "Retina resolution": "Risoluzione Retina",
+  "Shows the game the display's full pixel size, for resolutions above the scaled desktop. Off, borderless and fullscreen use the scaled size and macOS upscales it, which is lighter.": "Mostra al gioco la risoluzione reale del display, per risoluzioni oltre il desktop scalato. Se disattivata, finestra senza bordi e schermo intero usano la dimensione scalata e macOS la ingrandisce, con un carico minore.",
+  "Retina resolution on: the game sees the display at its full pixel size.": "Risoluzione Retina attiva: il gioco vede il display alla risoluzione reale.",
+  "Retina resolution off: the game sees the display at its scaled size; macOS upscales it.": "Risoluzione Retina disattivata: il gioco vede il display alla dimensione scalata; macOS la ingrandisce."
 } as const;
 
 export type MessageKey = keyof typeof italianMessages;

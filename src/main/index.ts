@@ -18,8 +18,8 @@ import { attachImage, createApfsImage, enoughSpace, installRootStatus, listVolum
 import { run, spawnTracked } from './process.js';
 import { inspectGameDirectory, StateStore } from './store.js';
 import { RuntimeManager } from './runtime.js';
-import { prepareProtonRunner, syncPrefixUserLocale, syncUnrealCultureGameIni, type ProtonRunner } from './proton.js';
-import { highballEngineInstalled, HIGHBALL_ENGINE_TAG, installHighballEngine } from './highball-engine.js';
+import { prepareProtonRunner, syncPrefixRetinaMode, syncPrefixUserLocale, syncUnrealCultureGameIni, type ProtonRunner } from './proton.js';
+import { highballEngineInstalled, highballRenderersMissing, HIGHBALL_ENGINE_TAG, installHighballEngine } from './highball-engine.js';
 import { prepareMacRunner } from './mac-engine.js';
 import { macRuntimeAvailable, runtimeDllDirectory, serviceSocketPathFits, syncMacDualSenseCompatibility } from './mac-launch.js';
 import { CatalogService } from './catalog.js';
@@ -245,7 +245,7 @@ async function refreshMacEngineDetection(): Promise<MacEngineStatus> {
   return macEngineStatus();
 }
 function macEngineStatus(): MacEngineStatus {
-  return { ...highballInstall, highballInstalled: Boolean(highballEngineInstalled(path.dirname(store.settings.runtimeRoot))), highballTag: HIGHBALL_ENGINE_TAG,
+  return { ...highballInstall, highballInstalled: Boolean(highballEngineInstalled(path.dirname(store.settings.runtimeRoot))), highballRenderersMissing: highballRenderersMissing(path.dirname(store.settings.runtimeRoot)), highballTag: HIGHBALL_ENGINE_TAG,
     crossoverInstalled: Boolean(detectedCrossOver.standard), crossoverVersion: detectedCrossOver.standard?.version,
     crossoverPreviewInstalled: Boolean(detectedCrossOver.preview), crossoverPreviewVersion: detectedCrossOver.preview?.version,
     crossoverPreviewFexSupported: Boolean(detectedCrossOver.fex), crossoverPreviewFexVersion: detectedCrossOver.fex?.version };
@@ -1093,6 +1093,8 @@ async function prepareGameLaunch(id: string): Promise<void> {
       addGameLog(`Selected package language: ${locale}.`);
       await syncPrefixUserLocale(wineCommand, gamePrefix, locale, environment, addGameLog);
     }
+    if (isMac) await syncPrefixRetinaMode(wineCommand, gamePrefix, game.launchTools?.retina === true, environment, addGameLog,
+      store.games.some(entry => entry.launchTools?.retina === true));
     await syncUnrealCultureGameIni(gamePrefix, game.path, titleId, locale, addGameLog);
     if (cloudRuntime) {
       let serviceRoot = app.getPath('userData');

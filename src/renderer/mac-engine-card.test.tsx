@@ -43,5 +43,14 @@ describe('MacEngineCard', () => {
     const html = renderToStaticMarkup(<MacEngineCard engine="highball" status={{ ...base, highballInstalled: true }} />);
     expect(html).not.toContain('Install Highball engine');
     expect(html).toContain('Highball engine installed (engine-tag)');
+    expect(html).not.toContain('Add Highball renderers');
+  });
+  it('offers to add the renderers to an installed Highball that lacks them', () => {
+    const html = renderToStaticMarkup(<MacEngineCard engine="highball" status={{ ...base, highballInstalled: true, highballRenderersMissing: true }} />);
+    expect(html).toContain('Add Highball renderers');
+    expect(html).not.toContain('Install Highball engine');
+    expect(html).toContain('CX_GRAPHICS_BACKEND=dxmt');
+    const italian = renderToStaticMarkup(<I18nProvider language="it"><MacEngineCard engine="highball" status={{ ...base, highballInstalled: true, highballRenderersMissing: true }} /></I18nProvider>);
+    expect(italian).toContain('Aggiungi i renderer di Highball');
   });
 });

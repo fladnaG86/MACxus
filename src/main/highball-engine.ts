@@ -26,13 +26,26 @@ export interface HighballFrameworks {
   sha256: string;
   /** Folder inside the archive whose contents become <engine>/frameworks. */
   subpath: string;
+  /**
+   * Graphics renderers from the same archive, each copied to <engine>/renderers/<name>
+   * with its Wine-builtin DLLs under wine/. Selected per launch with CX_GRAPHICS_BACKEND.
+   */
+  renderers?: { subpath: string; names: readonly HighballRenderer[] };
 }
 
+/** Optional renderers for Highball; D3DMetal (from apple_gptk) stays the default. */
+export type HighballRenderer = 'dxmt' | 'dxvk' | 'd9vk';
+
 export const HIGHBALL_FRAMEWORKS: HighballFrameworks = {
-  url: 'https://github.com/Sikarugir-App/Wrapper/releases/download/v1.0/Template-1.0.11.tar.xz',
-  size: 84_533_420,
-  sha256: '9fa15479e7ff6abd99c1d07be285fb95f41fc6991586502427152b1f7d6ccb8a',
-  subpath: 'Template-1.0.11.app/Contents/Frameworks',
+  url: 'https://github.com/Sikarugir-App/Template/releases/download/v1.0/Template-1.0.31.tar.xz',
+  size: 103_184_164,
+  sha256: '39f8d3ee1bfbb6f106cddef7a6106159b49d4ac5427e7f138f1284e7091a81f5',
+  subpath: 'Template-1.0.31.app/Contents/Frameworks',
+  // DXMT v0.81 (D3D10/11 to Metal, with its own winemetal); dxvk: DXVK 1.10.3 async for D3D10/11
+  // with D9VK 2.3 for D3D9; d9vk: DXVK 3.2.1 gplasync for D3D8/9 (both via MoltenVK, per each
+  // folder's version file). DXMT keeps its own winemetal: an unrelated
+  // DXMT build can need a different Wine Metal interface than the engine's.
+  renderers: { subpath: 'Template-1.0.31.app/Contents/SharedSupport/renderer', names: ['dxmt', 'dxvk', 'd9vk'] },
 };
 
 export interface HighballRelease {
@@ -81,6 +94,43 @@ function frameworksComplete(root: string, release: HighballRelease): boolean {
   return !release.frameworks || existsSync(path.join(root, 'frameworks', FRAMEWORKS_MARKER));
 }
 
+/** Optional renderers are not needed to launch, so they do not count toward "installed". */
+function renderersComplete(root: string, release: HighballRelease): boolean {
+  return (release.frameworks?.renderers?.names ?? []).every(name => existsSync(path.join(root, 'renderers', name, 'wine', 'x86_64-windows')));
+}
+
+/** True when the engine is installed but the optional renderers are not (an install from before renderers). */
+export function highballRenderersMissing(dataRoot: string, release: HighballRelease = HIGHBALL_ENGINE_RELEASE): boolean {
+  const root = highballEngineInstalled(dataRoot, release);
+  return Boolean(root) && !renderersComplete(root!, release);
+}
+
+/** Folder whose libMoltenVK.dylib points at the template's real MoltenVK (see rendererSelection). */
+export function moltenVkLinkDirectory(engineRoot: string): string {
+  return path.join(engineRoot, 'renderers', 'vulkan');
+}
+
+/**
+ * Creates <engine>/renderers/vulkan/libMoltenVK.dylib -> ../../frameworks/libMVK.dylib when the
+ * template's MoltenVK is present. Idempotent; a wrong or stale link is replaced.
+ */
+export async function ensureMoltenVkLink(engineRoot: string): Promise<boolean> {
+  if (!existsSync(path.join(engineRoot, 'frameworks', 'libMVK.dylib'))) return false;
+  const dir = moltenVkLinkDirectory(engineRoot);
+  const link = path.join(dir, 'libMoltenVK.dylib');
+  const target = path.join('..', '..', 'frameworks', 'libMVK.dylib');
+  await fs.mkdir(dir, { recursive: true });
+  if ((await fs.readlink(link).catch(() => undefined)) === target) return true;
+  await fs.rm(link, { force: true });
+  await fs.symlink(target, link);
+  return true;
+}
+
+/** Renderers installed under <engine>/renderers, in a fixed order. */
+export function installedRenderers(engineRoot: string, names: readonly HighballRenderer[] = HIGHBALL_FRAMEWORKS.renderers?.names ?? []): HighballRenderer[] {
+  return names.filter(name => existsSync(path.join(engineRoot, 'renderers', name, 'wine', 'x86_64-windows')));
+}
+
 /** The engine root (holding engine/bin/wine) when the pinned engine and its frameworks are fully installed. */
 export function highballEngineInstalled(dataRoot: string, release: HighballRelease = HIGHBALL_ENGINE_RELEASE): string | undefined {
   const root = highballEngineDirectory(dataRoot, release);
@@ -93,8 +143,45 @@ function unsafeEntry(entry: string): boolean {
   return entry.split('/').includes('..');
 }
 
-/** Streams url into a new file, enforcing the pinned size and SHA-256. */
+/** A download refused for a deterministic reason (HTTP 4xx, size, SHA-256): never retried. */
+class DownloadRejected extends Error {}
+
+export const DOWNLOAD_ATTEMPTS = 3;
+
+/**
+ * Streams url into a new file, enforcing the pinned size and SHA-256. A transient failure
+ * (connection reset, "fetch failed", HTTP 5xx) is retried up to DOWNLOAD_ATTEMPTS times
+ * from scratch; a rejected download, or an aborted one, fails at once.
+ */
 async function downloadVerified(
+  url: string,
+  size: number,
+  sha256: string,
+  file: string,
+  label: string,
+  fetcher: Fetcher,
+  onProgress?: (downloaded: number, total: number) => void,
+  signal?: AbortSignal,
+  retryDelayMs = 1000,
+): Promise<void> {
+  return withRetries(() => downloadOnce(url, size, sha256, file, label, fetcher, onProgress, signal), signal, retryDelayMs,
+    () => fs.rm(file, { force: true }).catch(() => undefined));
+}
+
+/** Runs attempt up to DOWNLOAD_ATTEMPTS times, unless it is rejected or aborted; cleanup runs after each failure. */
+async function withRetries<T>(attempt: () => Promise<T>, signal: AbortSignal | undefined, retryDelayMs = 1000, cleanup: () => Promise<unknown> = async () => undefined): Promise<T> {
+  for (let tries = 1; ; tries++) {
+    try {
+      return await attempt();
+    } catch (error) {
+      await cleanup();
+      if (error instanceof DownloadRejected || signal?.aborted || tries >= DOWNLOAD_ATTEMPTS) throw error;
+      await new Promise(resolve => setTimeout(resolve, retryDelayMs * tries));
+    }
+  }
+}
+
+async function downloadOnce(
   url: string,
   size: number,
   sha256: string,
@@ -105,35 +192,40 @@ async function downloadVerified(
   signal?: AbortSignal,
 ): Promise<void> {
   const response = await fetcher(url, { signal });
-  if (!response.ok || !response.body) throw new Error(`Download ${label} non riuscito (HTTP ${response.status}).`);
+  if (!response.ok || !response.body) {
+    const message = `Download ${label} non riuscito (HTTP ${response.status}).`;
+    throw response.status >= 500 ? new Error(message) : new DownloadRejected(message);
+  }
   const handle = await fs.open(file, 'wx', 0o600);
   try {
     const hash = createHash('sha256');
     let downloaded = 0;
     for await (const chunk of response.body as AsyncIterable<Uint8Array>) {
       downloaded += chunk.length;
-      if (downloaded > size) throw new Error(`Il download ${label} ha una dimensione inattesa (oltre ${size} byte).`);
+      if (downloaded > size) throw new DownloadRejected(`Il download ${label} ha una dimensione inattesa (oltre ${size} byte).`);
       let offset = 0;
       while (offset < chunk.length) {
         const { bytesWritten } = await handle.write(chunk, offset, chunk.length - offset);
-        if (bytesWritten === 0) throw new Error(`Il download ${label} ha smesso di scrivere sul disco.`);
+        if (bytesWritten === 0) throw new DownloadRejected(`Il download ${label} ha smesso di scrivere sul disco.`);
         offset += bytesWritten;
       }
       hash.update(chunk);
       onProgress?.(downloaded, size);
     }
     if (downloaded !== size) throw new Error(`Il download ${label} ha una dimensione inattesa (${downloaded} byte invece di ${size}).`);
-    if (hash.digest('hex') !== sha256) throw new Error(`Verifica SHA-256 ${label} non riuscita: il file scaricato è stato scartato.`);
+    if (hash.digest('hex') !== sha256) throw new DownloadRejected(`Verifica SHA-256 ${label} non riuscita: il file scaricato è stato scartato.`);
   } finally {
     await handle.close();
   }
 }
 
 /** Lists the archive with the system tar and refuses absolute or parent-relative entries. */
-async function checkArchiveEntries(archive: string, label: string): Promise<void> {
+async function checkArchiveEntries(archive: string, label: string): Promise<string[]> {
   const listing = await run('tar', ['-tf', archive], { maxOutput: 64_000_000 });
   if (listing.code !== 0) throw new Error(`Lettura dell'archivio ${label} non riuscita (codice ${listing.code}).`);
-  if (listing.output.split('\n').map((line) => line.trim()).some(unsafeEntry)) throw new Error(`L'archivio ${label} contiene percorsi non sicuri: installazione annullata.`);
+  const entries = listing.output.split('\n').map((line) => line.trim()).filter(Boolean);
+  if (entries.some(unsafeEntry)) throw new Error(`L'archivio ${label} contiene percorsi non sicuri: installazione annullata.`);
+  return entries;
 }
 
 /**
@@ -150,10 +242,11 @@ export async function installHighballEngine(
   signal?: AbortSignal,
 ): Promise<string> {
   const installed = highballEngineInstalled(dataRoot, release);
-  if (installed) return installed;
+  if (installed && renderersComplete(installed, release)) return installed;
   const destination = highballEngineDirectory(dataRoot, release);
   if (!layoutComplete(destination)) await installEngine(dataRoot, destination, fetcher, onProgress, release, signal);
-  if (release.frameworks && !frameworksComplete(destination, release)) {
+  // An install from before renderers existed fetches the template once more to add them.
+  if (release.frameworks && (!frameworksComplete(destination, release) || !renderersComplete(destination, release))) {
     await installFrameworks(dataRoot, destination, release.frameworks, fetcher, onProgress, signal);
   }
   return destination;
@@ -173,9 +266,14 @@ async function installEngine(
   const temporary = path.join(engines, `.download-${suffix}.tar.gz`);
   const staging = path.join(engines, `.staging-${suffix}`);
   try {
-    const checksumResponse = await fetcher(`${release.baseUrl}/${release.sha256Asset}`, { signal });
-    if (!checksumResponse.ok) throw new Error(`Download del motore Highball non riuscito (HTTP ${checksumResponse.status} sul file .sha256).`);
-    const published = (await checksumResponse.text()).trim().split(/\s+/)[0]?.toLowerCase() ?? '';
+    const published = await withRetries(async () => {
+      const checksumResponse = await fetcher(`${release.baseUrl}/${release.sha256Asset}`, { signal });
+      if (!checksumResponse.ok) {
+        const message = `Download del motore Highball non riuscito (HTTP ${checksumResponse.status} sul file .sha256).`;
+        throw checksumResponse.status >= 500 ? new Error(message) : new DownloadRejected(message);
+      }
+      return (await checksumResponse.text()).trim().split(/\s+/)[0]?.toLowerCase() ?? '';
+    }, signal);
     if (!/^[0-9a-f]{64}$/.test(published) || published !== release.sha256) {
       throw new Error('Il checksum pubblicato del motore Highball non corrisponde a quello atteso: download interrotto.');
     }
@@ -214,17 +312,31 @@ async function installFrameworks(
   const label = 'delle librerie del motore Highball';
   try {
     await downloadVerified(frameworks.url, frameworks.size, frameworks.sha256, temporary, label, fetcher, onProgress, signal);
-    await checkArchiveEntries(temporary, label);
+    const entries = await checkArchiveEntries(temporary, label);
+    const rendererPaths = (frameworks.renderers?.names ?? []).map(name => `${frameworks.renderers!.subpath}/${name}`);
+    for (const renderer of rendererPaths) {
+      if (!entries.some(entry => entry.startsWith(`${renderer}/`))) throw new Error(`L'archivio ${label} è incompleto (manca ${renderer}).`);
+    }
 
     await fs.mkdir(staging, { mode: 0o700 });
-    const extracted = await run('tar', ['-xJf', temporary, '-C', staging, frameworks.subpath]);
+    const extracted = await run('tar', ['-xJf', temporary, '-C', staging, frameworks.subpath, ...rendererPaths]);
     if (extracted.code !== 0) throw new Error(`Estrazione ${label} non riuscita (codice ${extracted.code}).`);
     const source = path.join(staging, frameworks.subpath);
     if (!existsSync(path.join(source, FRAMEWORKS_MARKER))) throw new Error(`L'archivio ${label} è incompleto (manca ${FRAMEWORKS_MARKER}).`);
+    for (const renderer of rendererPaths) {
+      if (!existsSync(path.join(staging, renderer, 'wine', 'x86_64-windows'))) throw new Error(`L'archivio ${label} è incompleto (manca ${renderer}).`);
+    }
     const target = path.join(destination, 'frameworks');
     // The engine tarball ships an empty frameworks folder; anything else left there is incomplete.
     await fs.rm(target, { recursive: true, force: true });
     await fs.rename(source, target);
+    // The engine tarball also ships an empty renderers folder; each renderer is swapped in whole.
+    await fs.mkdir(path.join(destination, 'renderers'), { recursive: true });
+    for (const name of frameworks.renderers?.names ?? []) {
+      const rendererTarget = path.join(destination, 'renderers', name);
+      await fs.rm(rendererTarget, { recursive: true, force: true });
+      await fs.rename(path.join(staging, frameworks.renderers!.subpath, name), rendererTarget);
+    }
   } finally {
     await fs.rm(temporary, { force: true }).catch(() => undefined);
     await fs.rm(staging, { recursive: true, force: true }).catch(() => undefined);
@@ -240,7 +352,35 @@ function safeEnvironment(extraEnv: Record<string, string>): [string, string][] {
  * (WINEDLLPATH_PREPEND, CX_D3DMETALPATH, DYLD fallback paths). msync defaults on;
  * WINEMSYNC/WINEESYNC and profile values only apply when not already set.
  */
-export function highballWrapperScript(engineRoot: string, appleGptkRoot: string, crossOverLib64: string, prefix: string, extraEnv: Record<string, string>, d3d12Shim?: D3D12Shim): string {
+/**
+ * Per-launch renderer choice: CX_GRAPHICS_BACKEND (the variable MACxus' CrossOver engine already
+ * reads) selects which Wine-builtin DLLs are searched first. D3DMetal stays the default; only
+ * installed renderers get a branch, and an unknown or missing one falls back to D3DMetal.
+ */
+export function rendererSelection(engineRoot: string, renderers: readonly HighballRenderer[]): string[] {
+  // Without renderers there is nothing to choose: the wrapper stays as it was, D3DMetal only.
+  if (!renderers.length) return [];
+  const dir = (name: HighballRenderer) => path.join(engineRoot, 'renderers', name, 'wine');
+  const branches: string[] = ['  d3dmetal) ;;'];
+  if (renderers.includes('dxmt')) {
+    branches.push(`  dxmt) export WINEDLLPATH_PREPEND=${shellQuote(dir('dxmt'))}; echo 'Renderer: DXMT (Direct3D 10/11 via Metal).' >&2 ;;`);
+  }
+  if (renderers.includes('dxvk')) {
+    // The d9vk folder (DXVK 3.2.1 gplasync) serves Direct3D 8/9 and comes first; the dxvk folder
+    // (DXVK 1.10.3 async) serves Direct3D 10/11.
+    const dirs = [...(renderers.includes('d9vk') ? [dir('d9vk')] : []), dir('dxvk')].join(':');
+    // Wine dlopens Vulkan by the fixed name libMoltenVK.dylib. In the template that name is the
+    // Khronos loader, which finds no driver without the template's ICD manifests, so instance
+    // creation fails. MOLTENVK_LINK_DIR holds libMoltenVK.dylib -> frameworks/libMVK.dylib (the
+    // real MoltenVK) and goes first on the dyld fallback path, for DXVK launches only.
+    branches.push(`  dxvk) export WINEDLLPATH_PREPEND=${shellQuote(dirs)}; export DYLD_FALLBACK_LIBRARY_PATH=${shellQuote(moltenVkLinkDirectory(engineRoot) + ':')}"$DYLD_FALLBACK_LIBRARY_PATH"; echo 'Renderer: DXVK (Direct3D 8-11 via MoltenVK).' >&2 ;;`);
+  }
+  branches.push(`  wined3d) unset WINEDLLPATH_PREPEND; echo 'Renderer: wined3d (Wine built-in).' >&2 ;;`);
+  branches.push(`  *) echo "CX_GRAPHICS_BACKEND=$CX_GRAPHICS_BACKEND is not available with Highball: using D3DMetal." >&2 ;;`);
+  return ['case "${CX_GRAPHICS_BACKEND:-d3dmetal}" in', ...branches, 'esac'];
+}
+
+export function highballWrapperScript(engineRoot: string, appleGptkRoot: string, crossOverLib64: string, prefix: string, extraEnv: Record<string, string>, d3d12Shim?: D3D12Shim, renderers: readonly HighballRenderer[] = []): string {
   const wine = shellQuote(path.join(engineRoot, 'engine', 'bin', 'wine'));
   const wineserver = shellQuote(path.join(engineRoot, 'engine', 'bin', 'wineserver'));
   const externalDir = path.join(appleGptkRoot, 'external');
@@ -268,10 +408,12 @@ export function highballWrapperScript(engineRoot: string, appleGptkRoot: string,
     ...Object.entries(defaults).map(([key, value]) => `export ${key}="\${${key}:-${value}}"`),
     // Like CrossOver's wine script: Rosetta advertises AVX for any value, so 0 must unset it.
     'if [ "$ROSETTA_ADVERTISE_AVX" = 0 ]; then unset ROSETTA_ADVERTISE_AVX; fi',
+    ...rendererSelection(engineRoot, renderers),
     // The d3d12 shim goes in front of D3DMetal only for games that ask for it (a profile or
     // launch options with HB_D3D12_TSSHIM=1): it has been measured on Forza Horizon 6 only.
+    // It sits on D3DMetal, so another renderer choice turns it off.
     ...(d3d12Shim ? [
-      'if [ "${HB_D3D12_TSSHIM:-0}" != 0 ]; then',
+      'if [ "${HB_D3D12_TSSHIM:-0}" != 0 ] && [ "${CX_GRAPHICS_BACKEND:-d3dmetal}" = d3dmetal ]; then',
       `  export WINEDLLPATH_PREPEND=${shellQuote(`${path.join(d3d12Shim.dir, 'wine')}:${path.join(appleGptkRoot, 'wine')}`)}`,
       `  export HB_D3D12_REAL=${shellQuote(`Z:${d3d12Shim.realDll.replaceAll('/', '\\')}`)}`,
       '  echo "Shim d3d12 davanti a D3DMetal (HB_D3D12_TSSHIM=1)." >&2',
@@ -488,6 +630,9 @@ export async function prepareHighballRunner(
   // hiding them made Halo refuse to start (Nanite requires the capability).
   if (d3d12ShimDir) await installBundledD3D12Shim(d3d12ShimDir);
   const shim = d3d12ShimDir ? await prepareD3D12Shim(d3d12ShimDir, appleGptkRoot) : undefined;
-  await writeRunnerScript(runner, highballWrapperScript(engineRoot, appleGptkRoot, crossOverLib64, prefix, extraEnv, shim));
+  const renderers = installedRenderers(engineRoot);
+  // DXVK needs MoltenVK itself, not the template's Vulkan loader (see rendererSelection).
+  const withVulkan = renderers.includes('dxvk') && await ensureMoltenVkLink(engineRoot) ? renderers : renderers.filter(name => name !== 'dxvk' && name !== 'd9vk');
+  await writeRunnerScript(runner, highballWrapperScript(engineRoot, appleGptkRoot, crossOverLib64, prefix, extraEnv, shim, withVulkan));
   return { command: runner, compatibilityDataPath: prefix, stopPrefix: { command: runner, args: ['--nexus-stop-prefix'] } };
 }
