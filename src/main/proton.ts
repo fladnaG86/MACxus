@@ -129,8 +129,9 @@ const RETINA_MARKER = '.macxus-retina';
  * Wine reads RetinaMode for the whole prefix, never per application
  * (winemac.drv keeps DPI and display sizes equal for every process), so the
  * per-game choice is written before each launch. A game without the option
- * turns RetinaMode off only if MACxus turned it on, so a bottle-wide setting
- * the user chose elsewhere is left alone. Only one game runs at a time, and
+ * turns RetinaMode off only if MACxus turned it on, or if any game uses the
+ * option, so a bottle-wide setting chosen elsewhere by someone who never uses
+ * the per-game option is left alone. Only one game runs at a time, and
  * the runner waits for the prefix's Wine processes to exit after reg.
  */
 export async function syncPrefixRetinaMode(
@@ -139,9 +140,12 @@ export async function syncPrefixRetinaMode(
   enabled: boolean,
   env: NodeJS.ProcessEnv,
   onLine: (line: string) => void,
+  managed = false,
 ): Promise<void> {
   const marker = path.join(prefix, RETINA_MARKER);
-  const ours = await fs.access(marker).then(() => true, () => false);
+  // managed: some game in MACxus uses the Retina option, so MACxus owns the
+  // value even when it was written before the marker existed.
+  const ours = managed || await fs.access(marker).then(() => true, () => false);
   const current = await prefixRetinaMode(prefix);
   if (!enabled && !ours) return;
   if (current === enabled) {

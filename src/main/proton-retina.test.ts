@@ -52,3 +52,10 @@ it('turns RetinaMode off only when MACxus turned it on', async () => {
   await syncPrefixRetinaMode('/usr/bin/true', dir!, false, {}, log);
   expect(lines).toHaveLength(2); expect(await marker()).toBe(false);
 });
+
+it('treats RetinaMode as its own when some game uses the option, even without the marker', async () => {
+  const lines: string[] = [];
+  await prefix('[Software\\\\Wine\\\\Mac Driver] 1\n"RetinaMode"="y"\n');
+  await syncPrefixRetinaMode('/usr/bin/true', dir!, false, {}, line => lines.push(line), true);
+  expect(lines).toEqual(['Retina resolution off: the game sees the display at its scaled size; macOS upscales it.']);
+});
