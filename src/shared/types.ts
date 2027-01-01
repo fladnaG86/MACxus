@@ -144,6 +144,8 @@ export interface DownloadTask {
   productId: string;
   selectedContentId?: string;
   selectionMarket?: string;
+  /** Add-ons chosen in the install dialog, queued after this install completes. */
+  addOns?: string[];
   destination: string;
   status: 'queued' | 'running' | 'paused' | 'complete' | 'failed' | 'cancelled';
   canPause?: boolean;
@@ -285,6 +287,15 @@ export interface InstallRequest {
   destination: string;
   selectedContentId?: string;
   selectionMarket?: string;
+  /** Owned add-ons to queue once the game install completes. */
+  addOns?: string[];
+}
+
+/** An owned add-on of a game about to be installed, from the public catalog. */
+export interface InstallAddOn {
+  productId: string;
+  title: string;
+  downloadBytes?: number;
 }
 
 export interface InstallChoice {
@@ -447,8 +458,11 @@ export interface LauncherApi {
   getAccountLibrary(kind: AccountLibraryPage['kind'], cursor?: string, refresh?: boolean): Promise<AccountLibraryPage>;
   startInstall(request: InstallRequest): Promise<string>;
   getInstallPlan(productId: string): Promise<InstallPlan>;
+  getInstallAddOns?(parents: string[]): Promise<InstallAddOn[]>;
   getGameContent(id: string): Promise<GameContentPlan>;
   installGameContent(id: string, productId: string): Promise<string>;
+  /** Queue several content packages of one game; one that cannot be queued does not stop the others. */
+  installGameContents(id: string, productIds: string[]): Promise<{ queued: string[]; failed: { productId: string; error: string }[] }>;
   updateInstalledGame(id: string): Promise<string>;
   getDownloadCancelOptions(id: string): Promise<DownloadCancelOptions>;
   cancelDownload(id: string, mode?: 'keep' | 'delete-files'): Promise<void>;
