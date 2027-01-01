@@ -103,6 +103,22 @@ test('Xbox JWE authentication fix is pinned after the shared detector and tested
   }
 });
 
+test('device licensing tickets use the shared formatter on both licensing requests', async () => {
+  const lock = JSON.parse(await fs.readFile('assets/backend-source.lock.json', 'utf8'));
+  const entry = lock.patches.find(p => p.file === 'xodus-device-ticket.patch');
+  assert.ok(entry);
+  const patch = await fs.readFile(`assets/${entry.file}`, 'utf8');
+  assert.equal(createHash('sha256').update(patch).digest('hex'), entry.sha256);
+  assert.ok(lock.patches.indexOf(entry) > lock.patches.findIndex(p => p.file === 'xodus-licensing-jwe.patch'));
+  const files = [...patch.matchAll(/^diff --git a\/(\S+) b\/\S+$/gm)].map(match => match[1]);
+  assert.deepEqual(files.sort(), [
+    'crates/xodus-service/src/store_license.rs', 'crates/xodus/src/licensing/content.rs',
+    'crates/xodus/src/licensing/content_response_tests.rs', 'crates/xodus/src/models/secrets.rs',
+  ].sort());
+  for (const name of ['content_ticket_device_authorization_accepts_delegation_tickets',
+    'store_license_device_authorization_accepts_both_compact_forms']) assert.ok(patch.includes(name));
+});
+
 test('auth response consistency and coherent credential persistence are pinned and account-free tested', async () => {
   const lock = JSON.parse(await fs.readFile('assets/backend-source.lock.json', 'utf8'));
   assert.ok(lock.patches.some(p => p.file === 'xodus-auth-consistency.patch'));

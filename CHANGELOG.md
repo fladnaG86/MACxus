@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fix content licensing (HTTP 401) for accounts whose device sign-in ticket uses the new compact format, when installing or starting games and when games check DLC licenses.
 - Fix the Highball engine install, which failed with HTTP 404 after its runtime libraries moved, and retry interrupted downloads. Thanks @nicolabiano.
 - Install owned add-ons on macOS, offer them when installing a game, find the ones a game does not declare, and report them to games as owned. Thanks @nicolabiano.
 - Keep the newer copy of a cloud save changed on both sides instead of turning cloud saves off. Thanks @nicolabiano.
