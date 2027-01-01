@@ -95,6 +95,13 @@ export function installPathsOverlap(left: string, right: string): boolean {
   return contains(left, right) || contains(right, left);
 }
 
+/** Paths a new install must not overlap. Managed DLC is installed under the
+ * launcher's data root by design (on macOS that root is the userData folder),
+ * so userData locks game installs only; the runtimes folder stays locked for all. */
+export function installLocks(paths: { active: readonly string[]; games: readonly string[]; userData: string; runtimeRoot: string; managedContent: boolean }): string[] {
+  return [...paths.active, ...paths.games, ...(paths.managedContent ? [] : [paths.userData]), paths.runtimeRoot];
+}
+
 export async function assertInstallDestination(destination: string, locked: readonly string[]): Promise<string> {
   const canonical = await canonicalInstallPath(destination);
   for (const item of locked) {

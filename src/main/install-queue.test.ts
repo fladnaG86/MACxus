@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { InstallQueue, assertActivityCompatible, assertInstallDestination, canonicalInstallPath, installPathsOverlap } from './install-queue.js';
+import { InstallQueue, assertActivityCompatible, assertInstallDestination, canonicalInstallPath, installLocks, installPathsOverlap } from './install-queue.js';
 import type { DownloadTask, GameOperation } from '../shared/types.js';
 
 function deferred() { let resolve!: () => void; const promise = new Promise<void>(done => { resolve = done; }); return { promise, resolve }; }
@@ -112,5 +112,23 @@ describe('installation destination locks', () => {
     await expect(assertInstallDestination(path.join(root, 'alias', 'content'), [path.join(root, 'game')])).rejects.toThrow('overlaps');
     await fs.symlink('loop', path.join(root, 'loop'));
     await expect(canonicalInstallPath(path.join(root, 'loop', 'content'))).rejects.toThrow();
+  });
+});
+
+describe('install locks', () => {
+  it('lets managed DLC use the data root while games still cannot', async () => {
+    const userData = await fs.mkdtemp(path.join(os.tmpdir(), 'macxus-locks-'));
+    directories.push(userData);
+    const runtimeRoot = path.join(userData, 'runtimes');
+    const game = path.join(userData, 'games', 'Base');
+    const content = path.join(userData, 'content', 'abc', '9BBBBBBBBBBB');
+    await Promise.all([runtimeRoot, game, content].map(directory => fs.mkdir(directory, { recursive: true })));
+    const locks = (managedContent: boolean) => installLocks({ active: [], games: [game], userData, runtimeRoot, managedContent });
+    expect(locks(true)).toEqual([game, runtimeRoot]);
+    expect(locks(false)).toEqual([game, userData, runtimeRoot]);
+    await expect(assertInstallDestination(content, locks(true))).resolves.toBe(await fs.realpath(content));
+    await expect(assertInstallDestination(content, locks(false))).rejects.toThrow('overlaps');
+    await expect(assertInstallDestination(path.join(runtimeRoot, 'dlc'), locks(true))).rejects.toThrow('overlaps');
+    await expect(assertInstallDestination(path.join(game, 'dlc'), locks(true))).rejects.toThrow('overlaps');
   });
 });
