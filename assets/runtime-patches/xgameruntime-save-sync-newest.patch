@@ -1,0 +1,47 @@
+XODUS_SAVE_SYNC=newest: a cloud save container changed on both sides keeps the newer copy.
+
+--- a/dlls/xgameruntime/xgamesave.c
++++ b/dlls/xgameruntime/xgamesave.c
+@@ -1136,6 +1136,9 @@
+     SYNC_AUTO,
+     SYNC_DOWNLOAD,
+     SYNC_UPLOAD,
++    /* Like auto, but a container changed on both sides keeps the newer copy
++     * instead of stopping sync: auto would refuse it at every later launch. */
++    SYNC_NEWEST,
+ };
+ 
+ static enum sync_mode sync_mode( void )
+@@ -1144,6 +1147,7 @@
+     if (!GetEnvironmentVariableA( "XODUS_SAVE_SYNC", value, sizeof(value) )) return SYNC_AUTO;
+     if (!_stricmp( value, "download" )) return SYNC_DOWNLOAD;
+     if (!_stricmp( value, "upload" )) return SYNC_UPLOAD;
++    if (!_stricmp( value, "newest" )) return SYNC_NEWEST;
+     return SYNC_AUTO;
+ }
+ 
+@@ -1282,8 +1286,23 @@
+             hr = E_GS_CONTAINER_NOT_IN_SYNC;
+             goto done;
+         }
+-        if (mode == SYNC_UPLOAD)
++        if (exists && state.dirty && remoteChanged && mode == SYNC_NEWEST)
+         {
++            /* Both sides changed since the last sync. Equal times keep the
++             * local copy: it holds writes the cloud never received. */
++            UINT64 remoteTime = parse_iso_time( remote[i].time );
++            TRACE( "container %s changed on both sides: local %u, cloud %u, keeping the %s copy.\n",
++                   debugstr_a( remote[i].name ), (unsigned int)state.time, (unsigned int)remoteTime, remoteTime > state.time ? "cloud" : "local" );
++            if (remoteTime > state.time)
++            {
++                hr = provider->files ? files_cloud_download( provider, remote[i].name, remote[i].display, remote[i].time ) :
++                                      cloud_download( provider, remote[i].name, remote[i].display, remote[i].time );
++                if (SUCCEEDED(hr)) provider->downloaded++;
++            }
++            else hr = force_upload( provider, &state );
++        }
++        else if (mode == SYNC_UPLOAD)
++        {
+             if (exists) hr = force_upload( provider, &state );
+         }
+         else if (mode == SYNC_DOWNLOAD || !exists || (remoteChanged && !state.dirty) || (remoteChanged && state.dirty && parse_iso_time( remote[i].time ) > state.time))
