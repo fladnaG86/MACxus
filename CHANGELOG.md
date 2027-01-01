@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Fix the Highball engine install, which failed with HTTP 404 after its runtime libraries moved, and retry interrupted downloads. Thanks @nicolabiano.
+- Install owned add-ons on macOS, offer them when installing a game, find the ones a game does not declare, and report them to games as owned. Thanks @nicolabiano.
+- Keep the newer copy of a cloud save changed on both sides instead of turning cloud saves off. Thanks @nicolabiano.
 - Install the Nexus runtime on Macs without `sha512sum`: the SHA-512 check no longer needs Homebrew coreutils.
 - Publish the complete CrossOver Wine source archive for the Halo movies pack as a release asset next to the DMG instead of inside the app, shrinking the DMG by about 145 MB.
 - Fix Xbox profile and download authentication for accounts receiving compact JWE sign-in tickets, while preserving older ticket formats.
