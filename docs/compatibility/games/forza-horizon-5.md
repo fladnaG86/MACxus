@@ -14,6 +14,7 @@ Compare individual test configurations. No report overrides another or applies t
 | Result / details | Layer / version | macOS | Chip | Graphics | Tested scope |
 | --- | --- | --- | --- | --- | --- |
 | [⚠️ Works with limits](#en-forza-horizon-5-highball-m1max-mac12) | Highball engine-wine-11.0-20261014T003801Z | 27.2 | M1 Max | D3DMetal | Menu, Gameplay |
+| [⚠️ Works with limits](#en-forza-horizon-5-crossover-m6) | CrossOver 26.3 (26.3.0.39832) | 27.2.1 (26B131) | M6 | D3DMetal | Gameplay |
 
 <a id="en-forza-horizon-5-highball-m1max-mac12"></a>
 ### ⚠️ Works with limits · Highball engine-wine-11.0-20261014T003801Z
@@ -54,6 +55,52 @@ Report ID: `forza-horizon-5-highball-m1max-mac12`
 
 [↑ Index / Indice](../../COMPATIBILITY.md)
 
+<a id="en-forza-horizon-5-crossover-m6"></a>
+### ⚠️ Works with limits · CrossOver 26.3 (26.3.0.39832)
+
+About an hour over two sessions, with one crash while racing at 1440p. With FSR 2.2 Quality: usually 72–75 fps at 1440p, about 80 fps in races at 1080p. Engine sound arrives late after changing cars, loading screens are much longer than on Windows, and small badges render poorly.
+
+| Environment | Reported value |
+| --- | --- |
+| Layer/version | CrossOver 26.3 (26.3.0.39832) |
+| Architecture | Not reported |
+| macOS | 27.2.1 (26B131) |
+| Chip | M6 |
+| Mac model / memory | Mac mini (Mac18,5), 16 GB |
+| Graphics backend/version | D3DMetal 4.0b3 |
+| MACxus build | 0.3.11-mac.12 |
+| Runtime build | Not reported |
+| Game version | 3.688.317.0 |
+| Test date | 2026-12-07 |
+| Test scope | Gameplay |
+
+**Feature checks (within the stated scope)**
+
+| Launch | Gameplay | Video | Audio | Online |
+| --- | --- | --- | --- | --- |
+| Issues | Issues | Issues | Issues | Not tested |
+
+**Controller / input tests**
+
+| Controller / input | Connection | Result | Tested scope and limits |
+| --- | --- | --- | --- |
+| DualShock 3 | USB | Passed | Menu navigation, in-game controls and rumble. Advanced features not reported. |
+| DualShock 4 | USB | Failed | No input. Bluetooth fails as well. |
+| DualSense | USB | Passed | Menu navigation, in-game controls and rumble. Also works over Bluetooth. |
+| Xbox Series controller | USB | Passed | Menu navigation, in-game controls and rumble. Advanced features not reported. |
+
+**Required settings / patches**
+
+- Set the resolution to 720p before every launch to get past the "Optimizing for your PC" screen; any resolution can be selected once in game.
+
+**Evidence**
+
+- [Community report 1](<https://github.com/fladnaG86/MACxus/issues/30>)
+
+Report ID: `forza-horizon-5-crossover-m6`
+
+[↑ Index / Indice](../../COMPATIBILITY.md)
+
 ## Italiano
 
 Confronta le singole configurazioni provate. Nessun resoconto annulla gli altri o si applica a un ambiente non provato. Seleziona un risultato per fonti e requisiti completi.
@@ -61,6 +108,7 @@ Confronta le singole configurazioni provate. Nessun resoconto annulla gli altri 
 | Risultato / dettagli | Motore / versione | macOS | Chip | Grafica | Ambito provato |
 | --- | --- | --- | --- | --- | --- |
 | [⚠️ Funziona con limiti](#it-forza-horizon-5-highball-m1max-mac12) | Highball engine-wine-11.0-20261014T003801Z | 27.2 | M1 Max | D3DMetal | Menu, Gioco |
+| [⚠️ Funziona con limiti](#it-forza-horizon-5-crossover-m6) | CrossOver 26.3 (26.3.0.39832) | 27.2.1 (26B131) | M6 | D3DMetal | Gioco |
 
 <a id="it-forza-horizon-5-highball-m1max-mac12"></a>
 ### ⚠️ Funziona con limiti · Highball engine-wine-11.0-20261014T003801Z
@@ -98,5 +146,51 @@ Prove controller: **non riportate**.
 - [Resoconto manutentore 1](<https://github.com/fladnaG86/MACxus/blob/main/docs/DISCOVERIES.md#20-forza-horizon-5-gpu-identity-and-timestamp-queries>)
 
 Report ID: `forza-horizon-5-highball-m1max-mac12`
+
+[↑ Index / Indice](../../COMPATIBILITY.md)
+
+<a id="it-forza-horizon-5-crossover-m6"></a>
+### ⚠️ Funziona con limiti · CrossOver 26.3 (26.3.0.39832)
+
+Circa un'ora in due sessioni, con un crash in gara a 1440p. Con FSR 2.2 Qualità: di solito 72–75 fps a 1440p, circa 80 fps in gara a 1080p. Il suono del motore arriva in ritardo dopo il cambio auto, i caricamenti sono molto più lunghi che su Windows e i piccoli stemmi sono resi male.
+
+| Ambiente | Valore riportato |
+| --- | --- |
+| Motore/versione | CrossOver 26.3 (26.3.0.39832) |
+| Architettura | Non riportato |
+| macOS | 27.2.1 (26B131) |
+| Chip | M6 |
+| Modello Mac / memoria | Mac mini (Mac18,5), 16 GB |
+| Backend grafico/versione | D3DMetal 4.0b3 |
+| Build MACxus | 0.3.11-mac.12 |
+| Build runtime | Non riportato |
+| Versione gioco | 3.688.317.0 |
+| Data prova | 2026-12-07 |
+| Ambito prova | Gioco |
+
+**Verifiche funzionali (nell’ambito indicato)**
+
+| Avvio | Gioco | Video | Audio | Online |
+| --- | --- | --- | --- | --- |
+| Problemi | Problemi | Problemi | Problemi | Non provato |
+
+**Prove controller / input**
+
+| Controller / input | Connessione | Risultato | Ambito provato e limiti |
+| --- | --- | --- | --- |
+| DualShock 3 | USB | Verificato | Navigazione dei menu, controlli di gioco e vibrazione. Funzioni avanzate non riportate. |
+| DualShock 4 | USB | Non funziona | Nessun input. Non funziona nemmeno via Bluetooth. |
+| DualSense | USB | Verificato | Navigazione dei menu, controlli di gioco e vibrazione. Funziona anche via Bluetooth. |
+| Xbox Series controller | USB | Verificato | Navigazione dei menu, controlli di gioco e vibrazione. Funzioni avanzate non riportate. |
+
+**Impostazioni / patch richieste**
+
+- Imposta la risoluzione a 720p prima di ogni avvio per superare la schermata di ottimizzazione; nel gioco si può poi scegliere qualsiasi risoluzione.
+
+**Fonti**
+
+- [Resoconto community 1](<https://github.com/fladnaG86/MACxus/issues/30>)
+
+Report ID: `forza-horizon-5-crossover-m6`
 
 [↑ Index / Indice](../../COMPATIBILITY.md)
