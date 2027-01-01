@@ -22,9 +22,9 @@ try {
   const run = (tool, args) => execFileSync(tool, args, { stdio: ['ignore', 'pipe', 'pipe'] });
   try {
     run('/usr/bin/curl', ['--fail', '--location', '--proto', '=https', '--proto-redir', '=https', '--max-time', '600', '--output', image,
-      'https://github.com/fladnaG86/MACxus/releases/download/v0.3.11-mac.5/MACxus-0.3.11-arm64.dmg']);
+      'https://github.com/fladnaG86/MACxus/releases/download/v0.3.11-mac.13/MACxus-0.3.11-arm64.dmg']);
     const hash = createHash('sha256').update(await fs.readFile(image)).digest('hex');
-    if (hash !== '5f726cb85bc8a209bb86946eee447d2624e55362738ade40fa16992298da82f1') throw Error('Mac runtime source release checksum mismatch.');
+    if (hash !== 'f93106e32c792877e05da7b732b13badd76ac33397cf93148ed59fd3090bd160') throw Error('Mac runtime source release checksum mismatch.');
     await fs.mkdir(mount);
     run('/usr/bin/hdiutil', ['attach', '-readonly', '-nobrowse', '-mountpoint', mount, image]);
     mounted = true;
