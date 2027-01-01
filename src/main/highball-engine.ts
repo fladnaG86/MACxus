@@ -29,10 +29,10 @@ export interface HighballFrameworks {
 }
 
 export const HIGHBALL_FRAMEWORKS: HighballFrameworks = {
-  url: 'https://github.com/Sikarugir-App/Wrapper/releases/download/v1.0/Template-1.0.11.tar.xz',
-  size: 84_533_420,
-  sha256: '9fa15479e7ff6abd99c1d07be285fb95f41fc6991586502427152b1f7d6ccb8a',
-  subpath: 'Template-1.0.11.app/Contents/Frameworks',
+  url: 'https://github.com/Sikarugir-App/Template/releases/download/v1.0/Template-1.0.31.tar.xz',
+  size: 103_184_164,
+  sha256: '39f8d3ee1bfbb6f106cddef7a6106159b49d4ac5427e7f138f1284e7091a81f5',
+  subpath: 'Template-1.0.31.app/Contents/Frameworks',
 };
 
 export interface HighballRelease {
@@ -93,8 +93,45 @@ function unsafeEntry(entry: string): boolean {
   return entry.split('/').includes('..');
 }
 
-/** Streams url into a new file, enforcing the pinned size and SHA-256. */
+/** A download refused for a deterministic reason (HTTP 4xx, size, SHA-256): never retried. */
+class DownloadRejected extends Error {}
+
+export const DOWNLOAD_ATTEMPTS = 3;
+
+/**
+ * Streams url into a new file, enforcing the pinned size and SHA-256. A transient failure
+ * (connection reset, "fetch failed", HTTP 5xx) is retried up to DOWNLOAD_ATTEMPTS times
+ * from scratch; a rejected download, or an aborted one, fails at once.
+ */
 async function downloadVerified(
+  url: string,
+  size: number,
+  sha256: string,
+  file: string,
+  label: string,
+  fetcher: Fetcher,
+  onProgress?: (downloaded: number, total: number) => void,
+  signal?: AbortSignal,
+  retryDelayMs = 1000,
+): Promise<void> {
+  return withRetries(() => downloadOnce(url, size, sha256, file, label, fetcher, onProgress, signal), signal, retryDelayMs,
+    () => fs.rm(file, { force: true }).catch(() => undefined));
+}
+
+/** Runs attempt up to DOWNLOAD_ATTEMPTS times, unless it is rejected or aborted; cleanup runs after each failure. */
+async function withRetries<T>(attempt: () => Promise<T>, signal: AbortSignal | undefined, retryDelayMs = 1000, cleanup: () => Promise<unknown> = async () => undefined): Promise<T> {
+  for (let tries = 1; ; tries++) {
+    try {
+      return await attempt();
+    } catch (error) {
+      await cleanup();
+      if (error instanceof DownloadRejected || signal?.aborted || tries >= DOWNLOAD_ATTEMPTS) throw error;
+      await new Promise(resolve => setTimeout(resolve, retryDelayMs * tries));
+    }
+  }
+}
+
+async function downloadOnce(
   url: string,
   size: number,
   sha256: string,
@@ -105,25 +142,28 @@ async function downloadVerified(
   signal?: AbortSignal,
 ): Promise<void> {
   const response = await fetcher(url, { signal });
-  if (!response.ok || !response.body) throw new Error(`Download ${label} non riuscito (HTTP ${response.status}).`);
+  if (!response.ok || !response.body) {
+    const message = `Download ${label} non riuscito (HTTP ${response.status}).`;
+    throw response.status >= 500 ? new Error(message) : new DownloadRejected(message);
+  }
   const handle = await fs.open(file, 'wx', 0o600);
   try {
     const hash = createHash('sha256');
     let downloaded = 0;
     for await (const chunk of response.body as AsyncIterable<Uint8Array>) {
       downloaded += chunk.length;
-      if (downloaded > size) throw new Error(`Il download ${label} ha una dimensione inattesa (oltre ${size} byte).`);
+      if (downloaded > size) throw new DownloadRejected(`Il download ${label} ha una dimensione inattesa (oltre ${size} byte).`);
       let offset = 0;
       while (offset < chunk.length) {
         const { bytesWritten } = await handle.write(chunk, offset, chunk.length - offset);
-        if (bytesWritten === 0) throw new Error(`Il download ${label} ha smesso di scrivere sul disco.`);
+        if (bytesWritten === 0) throw new DownloadRejected(`Il download ${label} ha smesso di scrivere sul disco.`);
         offset += bytesWritten;
       }
       hash.update(chunk);
       onProgress?.(downloaded, size);
     }
     if (downloaded !== size) throw new Error(`Il download ${label} ha una dimensione inattesa (${downloaded} byte invece di ${size}).`);
-    if (hash.digest('hex') !== sha256) throw new Error(`Verifica SHA-256 ${label} non riuscita: il file scaricato è stato scartato.`);
+    if (hash.digest('hex') !== sha256) throw new DownloadRejected(`Verifica SHA-256 ${label} non riuscita: il file scaricato è stato scartato.`);
   } finally {
     await handle.close();
   }
@@ -173,9 +213,14 @@ async function installEngine(
   const temporary = path.join(engines, `.download-${suffix}.tar.gz`);
   const staging = path.join(engines, `.staging-${suffix}`);
   try {
-    const checksumResponse = await fetcher(`${release.baseUrl}/${release.sha256Asset}`, { signal });
-    if (!checksumResponse.ok) throw new Error(`Download del motore Highball non riuscito (HTTP ${checksumResponse.status} sul file .sha256).`);
-    const published = (await checksumResponse.text()).trim().split(/\s+/)[0]?.toLowerCase() ?? '';
+    const published = await withRetries(async () => {
+      const checksumResponse = await fetcher(`${release.baseUrl}/${release.sha256Asset}`, { signal });
+      if (!checksumResponse.ok) {
+        const message = `Download del motore Highball non riuscito (HTTP ${checksumResponse.status} sul file .sha256).`;
+        throw checksumResponse.status >= 500 ? new Error(message) : new DownloadRejected(message);
+      }
+      return (await checksumResponse.text()).trim().split(/\s+/)[0]?.toLowerCase() ?? '';
+    }, signal);
     if (!/^[0-9a-f]{64}$/.test(published) || published !== release.sha256) {
       throw new Error('Il checksum pubblicato del motore Highball non corrisponde a quello atteso: download interrotto.');
     }

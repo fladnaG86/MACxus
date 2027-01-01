@@ -32,7 +32,7 @@ rebuild steps are in `assets/mac-runtime-dlls/README.md`.
 ## Sikarugir runtime frameworks
 
 When the Highball engine is installed, MACxus downloads the GLib/GStreamer frameworks from the
-Sikarugir template release (<https://github.com/Sikarugir-App/Template>, `Template-1.0.11.tar.xz`,
+Sikarugir template release (<https://github.com/Sikarugir-App/Template>, `Template-1.0.31.tar.xz`,
 pinned SHA-256). They are not bundled.
 
 ## winevideo patches and Halo media pack — LGPL-2.1-or-later
