@@ -6,6 +6,7 @@ import type { CrossOverInstall } from './crossover.js';
 import { CROSSOVER_MISSING } from './mac-launch.js';
 import { appleGptkRoot, D3DMETAL_MISSING, HIGHBALL_MISSING, prepareMacRunner, type MacRunnerDeps } from './mac-engine.js';
 import type { ProtonRunner } from './proton.js';
+import { translateMessage } from '../shared/i18n.js';
 
 const temporary: string[] = [];
 async function tmp(): Promise<string> {
@@ -44,7 +45,9 @@ describe('appleGptkRoot', () => {
     expect(() => appleGptkRoot(undefined)).toThrow(D3DMETAL_MISSING);
     const bare = await crossOverWithGptk(await tmp(), false);
     expect(() => appleGptkRoot(bare)).toThrow(D3DMETAL_MISSING);
-    expect(D3DMETAL_MISSING).toBe('D3DMetal non trovato: serve CrossOver installato');
+    expect(D3DMETAL_MISSING).toContain('CrossOver.app');
+    expect(D3DMETAL_MISSING).toContain('CrossOver Preview non basta');
+    expect(translateMessage('en', D3DMETAL_MISSING)).toContain('CrossOver Preview is not enough');
   });
 });
 

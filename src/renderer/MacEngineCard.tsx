@@ -56,6 +56,7 @@ export function MacEngineCard({ engine, status }: { engine?: MacEngine; status?:
       ? <p className="fine-print"><Check /> {' '}{t("Highball engine installed ({value0}).", { value0: status.highballTag })}</p>
       : <p className="fine-print">{t("Highball engine is not installed (approximately 335 MB download from GitHub, verified with SHA-256).")}</p>}
     {current === 'highball' && status && !status.highballInstalled ? <div className="alert amber"><CircleAlert /><span>{t("Highball is selected but is not installed. Install it below before launching a game.")}</span></div> : null}
+    {current === 'highball' && status?.highballInstalled && status.crossoverInstalled === false ? <div className="alert amber"><CircleAlert /><span>{t("Highball needs regular CrossOver (CrossOver.app in Applications): CrossOver Preview is not enough. Install it, or choose another engine in Settings → Wine engine.")}</span></div> : null}
     {installing ? <><p className="runtime-phase">{localize(status?.phase) || t("Installing the Highball engine…")}{status?.totalBytes ? t(" {value0} of {value1}", { value0: mb(status.downloadedBytes ?? 0), value1: mb(status.totalBytes) }) : ''}</p><div className="progress-track"><i style={{ width: `${percent}%` }} /></div></> : null}
     {!installing && status?.phase && !shownError ? <p className="runtime-phase">{localize(status.phase)}</p> : null}
     {shownError ? <div className="alert amber" role="alert"><CircleAlert /><span>{localize(shownError)}</span></div> : null}

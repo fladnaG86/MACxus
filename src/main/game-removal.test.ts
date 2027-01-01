@@ -3,7 +3,7 @@ import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import type { DownloadTask, Game } from '../shared/types.js';
-import { assertGameRemovalAvailable, validateGameDeleteTarget } from './game-removal.js';
+import { assertGameRemovalAvailable, GAME_FOLDER_MISSING, validateGameDeleteTarget } from './game-removal.js';
 
 const temporary: string[] = [];
 afterEach(async () => { await Promise.all(temporary.splice(0).map((directory) => fs.rm(directory, { recursive: true, force: true }))); });
@@ -34,6 +34,15 @@ describe('game removal target', () => {
     await expect(validateGameDeleteTarget(game, [], [path.join(game.path, 'runtime')])).rejects.toThrow('protected');
     await fs.unlink(path.join(game.path, 'MicrosoftGame.config'));
     await expect(validateGameDeleteTarget(game, [], [])).rejects.toThrow('manifest');
+  });
+
+  it('explains a missing folder or disconnected drive instead of reporting a raw ENOENT', async () => {
+    const game = await fixture();
+    await fs.rm(game.path, { recursive: true });
+    for (const missing of [game, { ...game, path: path.join(game.path, 'nested', 'game') }]) {
+      await expect(validateGameDeleteTarget(missing, [], [])).rejects.toThrow(GAME_FOLDER_MISSING);
+      await expect(assertGameRemovalAvailable(missing, [], () => false)).resolves.toBeUndefined();
+    }
   });
 });
 

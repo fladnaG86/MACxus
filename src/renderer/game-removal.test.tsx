@@ -19,3 +19,12 @@ it('disables every removal action while the operation is running', () => {
   const buttons = html.match(/<button[^>]*>/g)!;
   expect(buttons).toHaveLength(3); expect(buttons.every(button => button.includes('disabled=""'))).toBe(true);
 });
+
+it('offers only library removal while the game drive is disconnected', () => {
+  const html = renderToStaticMarkup(<GameRemovalContents game={demoSnapshot().games[0]} busy={false} disconnected close={() => {}} remove={() => {}} />);
+  expect(html).toContain('The drive with this game is disconnected');
+  expect(html).toContain('Remove from library only');
+  expect(html).not.toContain('Keep files');
+  expect(html).not.toContain('Delete files permanently');
+  expect(html.match(/<button[^>]*>/g)!.some(button => button.includes('disabled'))).toBe(false);
+});

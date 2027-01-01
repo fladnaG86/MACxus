@@ -26,13 +26,17 @@ function contains(parent: string, child: string): boolean {
   return child === parent || child.startsWith(`${parent}${path.sep}`);
 }
 
+export const GAME_FOLDER_MISSING = 'The game folder was not found; its drive may be disconnected. Nothing was deleted. Choose “Keep files” to remove only the library entry.';
+
 export type GameDeleteTarget = Readonly<{ path: string; device: bigint; inode: bigint }>;
 
 export async function validateGameDeleteTarget(game: Game, otherGames: Game[], protectedPaths: string[]): Promise<GameDeleteTarget> {
   const target = path.resolve(game.path);
   const root = path.parse(target).root;
   if (target === root) throw new Error('Refusing to remove a filesystem root.');
-  const stat = await fs.lstat(target, { bigint: true });
+  const stat = await fs.lstat(target, { bigint: true }).catch((error: NodeJS.ErrnoException) => {
+    throw error.code === 'ENOENT' || error.code === 'ENOTDIR' ? new Error(GAME_FOLDER_MISSING) : error;
+  });
   if (!stat.isDirectory() || stat.isSymbolicLink()) throw new Error('The game location must be a real directory.');
   if (await fs.realpath(target) !== target) throw new Error('The game location contains a symbolic link.');
   const protectedLocations = await Promise.all(protectedPaths.map(canonicalInstallPath));

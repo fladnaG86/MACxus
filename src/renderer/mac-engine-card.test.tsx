@@ -44,4 +44,11 @@ describe('MacEngineCard', () => {
     expect(html).not.toContain('Install Highball engine');
     expect(html).toContain('Highball engine installed (engine-tag)');
   });
+  it('warns when Highball is installed and selected without regular CrossOver, even if Preview is present', () => {
+    const ready = { ...base, highballInstalled: true, crossoverPreviewInstalled: true };
+    const warning = 'Highball needs regular CrossOver';
+    expect(renderToStaticMarkup(<MacEngineCard engine="highball" status={{ ...ready, crossoverInstalled: false }} />)).toContain(warning);
+    expect(renderToStaticMarkup(<MacEngineCard engine="highball" status={{ ...ready, crossoverInstalled: true }} />)).not.toContain(warning);
+    expect(renderToStaticMarkup(<MacEngineCard engine="crossover-preview" status={{ ...ready, crossoverInstalled: false }} />)).not.toContain(warning);
+  });
 });

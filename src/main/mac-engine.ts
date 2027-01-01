@@ -8,7 +8,7 @@ import { effectiveMacEngine, loadMacProfiles, macProfileFor, type MacProfiles } 
 import type { ProtonRunner } from './proton.js';
 import { prepareGameCompatibilityPack, type CompatibilityPack, type CompatibilityPackRequest } from './game-compatibility-pack.js';
 
-export const D3DMETAL_MISSING = 'D3DMetal non trovato: serve CrossOver installato';
+export const D3DMETAL_MISSING = 'Highball richiede CrossOver normale (CrossOver.app in Applicazioni): CrossOver Preview non basta. Installalo, oppure scegli un altro motore in Impostazioni → Motore Wine.';
 export const HIGHBALL_MISSING = 'Il motore Highball non è installato. Installalo in Impostazioni → Motore Wine, oppure scegli CrossOver.';
 
 /** D3DMetal ships with CrossOver: <CrossOver>/lib64/apple_gptk/{external,wine}. */
