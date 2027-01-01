@@ -1,6 +1,6 @@
-import { constants, createWriteStream, promises as fs } from 'node:fs';
+import { constants, createReadStream, createWriteStream, promises as fs } from 'node:fs';
 import path from 'node:path';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import type { RuntimeStatus } from '../shared/types.js';
@@ -54,6 +54,18 @@ export function previewBaseRelease(name: string): string | null {
   return match?.[1] ?? null;
 }
 
+/**
+ * Checks an archive against its published checksum file. Hashed in-process:
+ * sha512sum is GNU coreutils, which older macOS releases do not ship.
+ */
+async function verifySha512(directory: string, archiveName: string, checksumName: string, label: string): Promise<void> {
+  const checksum = (await fs.readFile(path.join(directory, checksumName), 'utf8')).trim().match(/^([a-f0-9]{128})[ \t]+\*?([^\r\n]+)$/i);
+  if (!checksum || checksum[2] !== archiveName) throw new Error(`The SHA-512 file does not identify this ${label} archive.`);
+  const hash = createHash('sha512');
+  await pipeline(createReadStream(path.join(directory, archiveName)), hash);
+  if (hash.digest('hex') !== checksum[1].toLowerCase()) throw new Error(`${label} SHA-512 verification failed.`);
+}
+
 export class RuntimeManager {
   private status: RuntimeStatus;
   private emitLog: (scope: string, line: string) => void;
@@ -74,7 +86,7 @@ export class RuntimeManager {
       updating: false,
       runtimeRoot,
       artifactAvailable: false,
-      prerequisites: { gh: false, authenticated: false, tar: false, sha512sum: false },
+      prerequisites: { gh: false, authenticated: false, tar: false },
     };
   }
 
@@ -102,13 +114,12 @@ export class RuntimeManager {
   }
 
   async refresh(): Promise<RuntimeStatus> {
-    const [gh, authenticated, tar, sha512sum] = await Promise.all([
+    const [gh, authenticated, tar] = await Promise.all([
       this.commandOk('gh', ['--version']),
       this.commandOk('gh', ['auth', 'status', '--hostname', 'github.com']),
       this.commandOk('tar', ['--version']),
-      this.commandOk('sha512sum', ['--version']),
     ]);
-    this.status.prerequisites = { gh, authenticated, tar, sha512sum };
+    this.status.prerequisites = { gh, authenticated, tar };
     const pointer = await this.readPointer();
     if (pointer && await this.validateWine(pointer.winePath)) {
       Object.assign(this.status, {
@@ -189,7 +200,7 @@ export class RuntimeManager {
     if (!this.latestArtifact) await this.check();
     const artifact = this.latestArtifact;
     if (!artifact) throw new Error(this.status.error ?? 'The current snapshot is unavailable.');
-    if (!this.status.prerequisites.tar || !this.status.prerequisites.sha512sum) throw new Error('tar or sha512sum is missing.');
+    if (!this.status.prerequisites.tar) throw new Error('tar is missing.');
 
     this.status.updating = true;
     this.status.error = undefined;
@@ -209,8 +220,7 @@ export class RuntimeManager {
       if (result.code !== 0) throw new Error('Checksum download failed.');
 
       this.setPhase('Verifying the SHA-512 checksum…', onStatus);
-      result = await run('sha512sum', ['-c', artifact.checksumName], { cwd: downloads, maxOutput: 100_000 });
-      if (result.code !== 0) throw new Error('Snapshot SHA-512 verification failed.');
+      await verifySha512(downloads, artifact.name, artifact.checksumName, 'Snapshot');
 
       return await this.activateArchive(downloads, artifact.name, artifact.commit, onStatus, canonicalSnapshotName(artifact.commit));
     } catch (error) {
@@ -367,7 +377,7 @@ export class RuntimeManager {
     if (!this.nexusArtifact) await this.checkNexus();
     const artifact = this.nexusArtifact;
     if (!artifact) throw new Error(this.status.nexusError ?? 'No Nexus runtime is available.');
-    if (!this.status.prerequisites.tar || !this.status.prerequisites.sha512sum) throw new Error('tar or sha512sum is missing.');
+    if (!this.status.prerequisites.tar) throw new Error('tar is missing.');
 
     this.status.updating = true;
     this.status.error = undefined;
@@ -380,10 +390,7 @@ export class RuntimeManager {
       await this.downloadFile(artifact.url, path.join(downloads, artifact.name));
       this.setPhase('Verifying the SHA-512 checksum…', onStatus);
       await this.downloadFile(artifact.checksumUrl, path.join(downloads, artifact.checksumName));
-      const checksum = (await fs.readFile(path.join(downloads, artifact.checksumName), 'utf8')).trim().match(/^([a-f0-9]{128})[ \t]+\*?([^\r\n]+)$/i);
-      if (!checksum || checksum[2] !== artifact.name) throw new Error('The SHA-512 file does not identify this Nexus runtime archive.');
-      const result = await run('sha512sum', ['-c', artifact.checksumName], { cwd: downloads, maxOutput: 100_000 });
-      if (result.code !== 0) throw new Error('Nexus runtime SHA-512 verification failed.');
+      await verifySha512(downloads, artifact.name, artifact.checksumName, 'Nexus runtime');
 
       return await this.activateArchive(downloads, artifact.name, artifact.version, onStatus, nexusReleaseName(artifact.name));
     } catch (error) {

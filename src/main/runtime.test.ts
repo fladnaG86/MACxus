@@ -8,9 +8,10 @@ import { canonicalSnapshotName, MAC_NEXUS_RUNTIME, nexusReleaseName, previewBase
 import { run, type RunOptions } from './process.js';
 
 // Prerequisite probes must never consult a developer's GitHub credentials.
+// sha512sum is GNU coreutils and absent from older macOS releases: installs must not need it.
 vi.mock('./process.js', async importOriginal => {
   const actual = await importOriginal<typeof import('./process.js')>();
-  return { ...actual, run: (command: string, args: string[], options?: RunOptions) => command === 'gh'
+  return { ...actual, run: (command: string, args: string[], options?: RunOptions) => command === 'gh' || command === 'sha512sum'
     ? Promise.resolve({ code: 1, output: '' }) : actual.run(command, args, options) };
 });
 
@@ -226,7 +227,7 @@ describe('previewBaseRelease', () => {
       await fs.writeFile(previousWine, '#!/bin/sh\necho wine-previous\n', { mode: 0o755 });
       const previous = { name: 'previous', winePath: previousWine, commit: 'previous', installedAt: 'before' };
       await fs.writeFile(path.join(root, 'current.json'), JSON.stringify(previous));
-      await manager.refresh(); // detect tar and sha512sum prerequisites
+      await manager.refresh(); // detect the tar prerequisite
       if (!['valid', 'stderr-warning'].includes(scenario)) {
         await expect(manager.installNexus(() => undefined)).rejects.toThrow(['unsafe-root', 'mixed-root'].includes(scenario) ? /runtime structure/ : /SHA-512/);
         expect(JSON.parse(await fs.readFile(path.join(root, 'current.json'), 'utf8'))).toEqual(previous);

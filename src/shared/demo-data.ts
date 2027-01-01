@@ -63,7 +63,7 @@ export function demoSnapshot(versions: DemoVersions = { launcher: '0.0.0', backe
     },
     runtime: {
       installed: true, checking: false, updating: false, runtimeRoot: '/home/demo/.local/share/xodus-nexus/runtimes', name: 'xodus-nexus-runtime-demo', winePath: '/home/demo/.local/share/xodus-nexus/runtimes/demo/files/bin/wine', artifactAvailable: false,
-      prerequisites: { gh: true, authenticated: true, tar: true, sha512sum: true },
+      prerequisites: { gh: true, authenticated: true, tar: true },
     },
     games: structuredClone([...demoGames.slice(1, 2), ...demoGames.slice(0, 1), ...demoGames.slice(2)]).map((game) => ({ ...game, ...(game.storeId ? artwork.get(game.storeId) : undefined) })),
     downloads: structuredClone(demoDownloads).map((task) => ({ ...task, coverUrl: task.productId ? artwork.get(task.productId)?.coverUrl : undefined })),
