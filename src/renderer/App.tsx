@@ -43,7 +43,7 @@ const emptySnapshot: AppSnapshot = {
   runtime: {
     installed: false, checking: false, updating: false,
     runtimeRoot: '', artifactAvailable: false,
-    prerequisites: { gh: false, authenticated: false, tar: false, sha512sum: false },
+    prerequisites: { gh: false, authenticated: false, tar: false },
   },
   games: [], downloads: [],
   settings: {

@@ -82,7 +82,7 @@ export interface RuntimeStatus {
   nexusVersion?: string;
   nexusChecking?: boolean;
   nexusError?: string;
-  prerequisites: { gh: boolean; authenticated: boolean; tar: boolean; sha512sum: boolean };
+  prerequisites: { gh: boolean; authenticated: boolean; tar: boolean };
   phase?: string;
   error?: string;
 }
