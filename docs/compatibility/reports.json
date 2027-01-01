@@ -95,6 +95,68 @@
       ]
     },
     {
+      "id": "astroneer",
+      "title": "ASTRONEER",
+      "store": "microsoft-store",
+      "storeId": null,
+      "reports": [
+        {
+          "id": "astroneer-crossover-m4pro",
+          "result": "works",
+          "layer": "crossover",
+          "layerVersion": "26.3.0.39832",
+          "architecture": "unknown",
+          "macOS": "27.2",
+          "chip": "M4 Pro",
+          "macModel": "MacBook Pro, 24 GB",
+          "macxusVersion": "0.3.11-mac.12",
+          "gameVersion": null,
+          "runtimeVersion": null,
+          "graphics": {
+            "backend": "d3dmetal",
+            "version": null
+          },
+          "testedAt": "2026-11-04",
+          "scope": [
+            "gameplay"
+          ],
+          "checks": {
+            "launch": "passed",
+            "gameplay": "passed",
+            "video": "passed",
+            "audio": "passed",
+            "online": "untested"
+          },
+          "controllers": [
+            {
+              "model": "Xbox Series X controller",
+              "connection": "bluetooth",
+              "result": "passed",
+              "scope": {
+                "en": "Regular buttons and menu navigation.",
+                "it": "Pulsanti normali e navigazione dei menu."
+              },
+              "notes": {
+                "en": "Rumble not tested.",
+                "it": "Vibrazione non provata."
+              }
+            }
+          ],
+          "requirements": [],
+          "summary": {
+            "en": "Loaded an existing save, used the terrain tool and flew between planets. Brief stutter when starting to dig; launch about 10 seconds slower than on the reporter's Xbox.",
+            "it": "Caricato un salvataggio esistente, usato lo strumento per il terreno e volato tra i pianeti. Breve scatto quando si inizia a scavare; avvio circa 10 secondi più lento rispetto alla Xbox di chi segnala."
+          },
+          "sources": [
+            {
+              "kind": "community",
+              "url": "https://github.com/fladnaG86/MACxus/issues/25"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "call-of-duty",
       "title": "Call of Duty (title/build not specified)",
       "store": "not-reported",
@@ -279,6 +341,54 @@
       ]
     },
     {
+      "id": "football-manager-27",
+      "title": "Football Manager 27",
+      "store": "microsoft-store",
+      "storeId": "9N4NKMXDZCX6",
+      "reports": [
+        {
+          "id": "football-manager-27-highball-m2pro",
+          "result": "fails",
+          "layer": "highball",
+          "layerVersion": "engine-wine-11.0-20261014T003801Z-0024-app-packages-0023-spatial-mixer",
+          "architecture": "x86_64-rosetta",
+          "macOS": "27",
+          "chip": "M2 Pro",
+          "macModel": "MacBook Pro, 16 GB",
+          "macxusVersion": "0.3.11",
+          "gameVersion": "0.9.2435.0",
+          "runtimeVersion": "11.0-20261022-gf4adc821",
+          "graphics": {
+            "backend": "d3dmetal",
+            "version": null
+          },
+          "testedAt": "2026-11-14",
+          "scope": [
+            "launch"
+          ],
+          "checks": {
+            "launch": "failed",
+            "gameplay": "unknown",
+            "video": "unknown",
+            "audio": "unknown",
+            "online": "unknown"
+          },
+          "controllers": [],
+          "requirements": [],
+          "summary": {
+            "en": "Shows the first splash screens, then crashes after about 45–60 seconds in the protected game_plugin.dll; CrossOver 26.3 crashes at the same address. The reporter attributes it to hardware debug registers, which Rosetta does not support, and later ran the game on a custom arm64 Highball engine with runtime changes that MACxus does not include.",
+            "it": "Mostra le prime schermate, poi va in crash dopo circa 45–60 secondi nella game_plugin.dll protetta; CrossOver 26.3 va in crash allo stesso indirizzo. Chi segnala lo attribuisce ai registri di debug hardware, non supportati da Rosetta, e in seguito ha avviato il gioco con un motore Highball arm64 personalizzato e modifiche al runtime non incluse in MACxus."
+          },
+          "sources": [
+            {
+              "kind": "community",
+              "url": "https://github.com/fladnaG86/MACxus/issues/27"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "forza-horizon-5",
       "title": "Forza Horizon 5",
       "store": "microsoft-store",
@@ -327,6 +437,104 @@
             {
               "kind": "maintainer",
               "url": "https://github.com/fladnaG86/MACxus/blob/main/docs/DISCOVERIES.md#20-forza-horizon-5-gpu-identity-and-timestamp-queries"
+            }
+          ]
+        },
+        {
+          "id": "forza-horizon-5-crossover-m6",
+          "result": "issues",
+          "layer": "crossover",
+          "layerVersion": "26.3 (26.3.0.39832)",
+          "architecture": "unknown",
+          "macOS": "27.2.1 (26B131)",
+          "chip": "M6",
+          "macModel": "Mac mini (Mac18,5), 16 GB",
+          "macxusVersion": "0.3.11-mac.12",
+          "gameVersion": "3.688.317.0",
+          "runtimeVersion": null,
+          "graphics": {
+            "backend": "d3dmetal",
+            "version": "4.0b3"
+          },
+          "testedAt": "2026-12-07",
+          "scope": [
+            "gameplay"
+          ],
+          "checks": {
+            "launch": "issues",
+            "gameplay": "issues",
+            "video": "issues",
+            "audio": "issues",
+            "online": "untested"
+          },
+          "controllers": [
+            {
+              "model": "DualShock 3",
+              "connection": "usb",
+              "result": "passed",
+              "scope": {
+                "en": "Menu navigation, in-game controls and rumble.",
+                "it": "Navigazione dei menu, controlli di gioco e vibrazione."
+              },
+              "notes": {
+                "en": "Advanced features not reported.",
+                "it": "Funzioni avanzate non riportate."
+              }
+            },
+            {
+              "model": "DualShock 4",
+              "connection": "usb",
+              "result": "failed",
+              "scope": {
+                "en": "No input.",
+                "it": "Nessun input."
+              },
+              "notes": {
+                "en": "Bluetooth fails as well.",
+                "it": "Non funziona nemmeno via Bluetooth."
+              }
+            },
+            {
+              "model": "DualSense",
+              "connection": "usb",
+              "result": "passed",
+              "scope": {
+                "en": "Menu navigation, in-game controls and rumble.",
+                "it": "Navigazione dei menu, controlli di gioco e vibrazione."
+              },
+              "notes": {
+                "en": "Also works over Bluetooth.",
+                "it": "Funziona anche via Bluetooth."
+              }
+            },
+            {
+              "model": "Xbox Series controller",
+              "connection": "usb",
+              "result": "passed",
+              "scope": {
+                "en": "Menu navigation, in-game controls and rumble.",
+                "it": "Navigazione dei menu, controlli di gioco e vibrazione."
+              },
+              "notes": {
+                "en": "Advanced features not reported.",
+                "it": "Funzioni avanzate non riportate."
+              }
+            }
+          ],
+          "requirements": [
+            {
+              "en": "Set the resolution to 720p before every launch to get past the \"Optimizing for your PC\" screen; any resolution can be selected once in game.",
+              "it": "Imposta la risoluzione a 720p prima di ogni avvio per superare la schermata di ottimizzazione; nel gioco si può poi scegliere qualsiasi risoluzione."
+            }
+          ],
+          "summary": {
+            "en": "About an hour over two sessions, with one crash while racing at 1440p. With FSR 2.2 Quality: usually 72–75 fps at 1440p, about 80 fps in races at 1080p. Engine sound arrives late after changing cars, loading screens are much longer than on Windows, and small badges render poorly.",
+            "it": "Circa un'ora in due sessioni, con un crash in gara a 1440p. Con FSR 2.2 Qualità: di solito 72–75 fps a 1440p, circa 80 fps in gara a 1080p. Il suono del motore arriva in ritardo dopo il cambio auto, i caricamenti sono molto più lunghi che su Windows e i piccoli stemmi sono resi male."
+          },
+          "sources": [
+            {
+              "kind": "community",
+              "url": "https://github.com/fladnaG86/MACxus/issues/30"
             }
           ]
         }
@@ -620,6 +828,68 @@
             {
               "kind": "maintainer",
               "url": "https://github.com/fladnaG86/MACxus/pull/13"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hogwarts-legacy",
+      "title": "Hogwarts Legacy",
+      "store": "microsoft-store",
+      "storeId": "9MT5NJ5W7B8Z",
+      "reports": [
+        {
+          "id": "hogwarts-legacy-highball-m5pro",
+          "result": "works",
+          "layer": "highball",
+          "layerVersion": null,
+          "architecture": "unknown",
+          "macOS": "27.2 (26B118)",
+          "chip": "M5 Pro",
+          "macModel": "MacBook Pro 16-inch, 48 GB",
+          "macxusVersion": "0.3.11",
+          "gameVersion": null,
+          "runtimeVersion": "11.0-20261022-gf4adc821",
+          "graphics": {
+            "backend": "d3dmetal",
+            "version": null
+          },
+          "testedAt": "2026-11-01",
+          "scope": [
+            "gameplay"
+          ],
+          "checks": {
+            "launch": "passed",
+            "gameplay": "passed",
+            "video": "passed",
+            "audio": "passed",
+            "online": "untested"
+          },
+          "controllers": [
+            {
+              "model": "Steam Controller 2",
+              "connection": "unknown",
+              "result": "passed",
+              "scope": {
+                "en": "Direct gamepad controls in game.",
+                "it": "Controlli gamepad diretti nel gioco."
+              },
+              "notes": {
+                "en": "The keyboard was needed to load the game first.",
+                "it": "Prima è servita la tastiera per caricare il gioco."
+              }
+            }
+          ],
+          "requirements": [],
+          "summary": {
+            "en": "Played about 30 minutes after the introduction mission in the school, with no failures.",
+            "it": "Giocati circa 30 minuti dopo la missione introduttiva nella scuola, senza errori."
+          },
+          "sources": [
+            {
+              "kind": "community",
+              "url": "https://github.com/fladnaG86/MACxus/issues/20"
             }
           ]
         }

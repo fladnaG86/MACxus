@@ -18,13 +18,16 @@ Cells show every reported outcome for that layer; conflicting reports stay visib
 | Game | Highball | CrossOver | Preview Rosetta | Preview ARM64/FEX | Layer not reported |
 | --- | --- | --- | --- | --- | --- |
 | [007 First Light](compatibility/games/007-first-light.md#english) | — | — | [✅ Works (offline)](compatibility/games/007-first-light.md#en-bond-preview-rosetta-m5max) | [❌ Fails](compatibility/games/007-first-light.md#en-bond-preview-arm-launch) | — |
+| [ASTRONEER](compatibility/games/astroneer.md#english) | — | [✅ Works (reported)](compatibility/games/astroneer.md#en-astroneer-crossover-m4pro) | — | — | — |
 | [Call of Duty (title/build not specified)](compatibility/games/call-of-duty.md#english) | — | — | — | — | [⛔ Blocked](compatibility/games/call-of-duty.md#en-call-of-duty-ricochet-limitation) |
 | [Deep Rock Galactic](compatibility/games/deep-rock-galactic.md#english) | [✅ Works (reported)](compatibility/games/deep-rock-galactic.md#en-deep-rock-galactic-highball-m1max) | [✅ Works (reported)](compatibility/games/deep-rock-galactic.md#en-deep-rock-galactic-crossover-m1max) | — | — | — |
 | [Dice a Million](compatibility/games/dice-a-million.md#english) | [✅ Works (reported)](compatibility/games/dice-a-million.md#en-dice-a-million-highball-m1max) | — | — | — | — |
-| [Forza Horizon 5](compatibility/games/forza-horizon-5.md#english) | [⚠️ Works with limits](compatibility/games/forza-horizon-5.md#en-forza-horizon-5-highball-m1max-mac12) | — | — | — | — |
+| [Football Manager 27](compatibility/games/football-manager-27.md#english) | [❌ Fails](compatibility/games/football-manager-27.md#en-football-manager-27-highball-m2pro) | — | — | — | — |
+| [Forza Horizon 5](compatibility/games/forza-horizon-5.md#english) | [⚠️ Works with limits](compatibility/games/forza-horizon-5.md#en-forza-horizon-5-highball-m1max-mac12) | [⚠️ Works with limits](compatibility/games/forza-horizon-5.md#en-forza-horizon-5-crossover-m6) | — | — | — |
 | [Forza Horizon 6](compatibility/games/forza-horizon-6.md#english) | [⚠️ Works with limits](compatibility/games/forza-horizon-6.md#en-forza-horizon-6-highball-m1max-mac9)<br>[❌ Fails](compatibility/games/forza-horizon-6.md#en-forza-horizon-6-highball-m1max) | — | — | — | — |
 | [Gears of War: E-Day](compatibility/games/gears-e-day.md#english) | [⛔ Blocked](compatibility/games/gears-e-day.md#en-gears-e-day-highball-m1max) | — | — | — | — |
 | [Halo: Campaign Evolved](compatibility/games/halo-campaign-evolved.md#english) | [⚠️ Works with limits](compatibility/games/halo-campaign-evolved.md#en-halo-highball-m1max) | — | [◐ Limited test](compatibility/games/halo-campaign-evolved.md#en-halo-preview-m5max-media-input) | — | — |
+| [Hogwarts Legacy](compatibility/games/hogwarts-legacy.md#english) | [✅ Works (reported)](compatibility/games/hogwarts-legacy.md#en-hogwarts-legacy-highball-m5pro) | — | — | — | — |
 | [Mad King Redemption](compatibility/games/mad-king-redemption.md#english) | [✅ Works (reported)](compatibility/games/mad-king-redemption.md#en-mad-king-redemption-highball-m1max) | — | — | — | — |
 | [MARVEL Cosmic Invasion](compatibility/games/marvel-cosmic-invasion.md#english) | [✅ Works (reported)](compatibility/games/marvel-cosmic-invasion.md#en-marvel-cosmic-invasion-highball-m1max) | — | — | — | — |
 | [Microsoft Flight Simulator 2024](compatibility/games/microsoft-flight-simulator-2024.md#english) | [❌ Fails](compatibility/games/microsoft-flight-simulator-2024.md#en-msfs-2024-highball-m3pro) | — | — | — | — |
@@ -56,13 +59,16 @@ Le celle mostrano tutti gli esiti riportati per quel motore; i risultati discord
 | Gioco | Highball | CrossOver | Preview Rosetta | Preview ARM64/FEX | Motore non riportato |
 | --- | --- | --- | --- | --- | --- |
 | [007 First Light](compatibility/games/007-first-light.md#italiano) | — | — | [✅ Funziona (offline)](compatibility/games/007-first-light.md#it-bond-preview-rosetta-m5max) | [❌ Non funziona](compatibility/games/007-first-light.md#it-bond-preview-arm-launch) | — |
+| [ASTRONEER](compatibility/games/astroneer.md#italiano) | — | [✅ Funziona (segnalato)](compatibility/games/astroneer.md#it-astroneer-crossover-m4pro) | — | — | — |
 | [Call of Duty (title/build not specified)](compatibility/games/call-of-duty.md#italiano) | — | — | — | — | [⛔ Bloccato](compatibility/games/call-of-duty.md#it-call-of-duty-ricochet-limitation) |
 | [Deep Rock Galactic](compatibility/games/deep-rock-galactic.md#italiano) | [✅ Funziona (segnalato)](compatibility/games/deep-rock-galactic.md#it-deep-rock-galactic-highball-m1max) | [✅ Funziona (segnalato)](compatibility/games/deep-rock-galactic.md#it-deep-rock-galactic-crossover-m1max) | — | — | — |
 | [Dice a Million](compatibility/games/dice-a-million.md#italiano) | [✅ Funziona (segnalato)](compatibility/games/dice-a-million.md#it-dice-a-million-highball-m1max) | — | — | — | — |
-| [Forza Horizon 5](compatibility/games/forza-horizon-5.md#italiano) | [⚠️ Funziona con limiti](compatibility/games/forza-horizon-5.md#it-forza-horizon-5-highball-m1max-mac12) | — | — | — | — |
+| [Football Manager 27](compatibility/games/football-manager-27.md#italiano) | [❌ Non funziona](compatibility/games/football-manager-27.md#it-football-manager-27-highball-m2pro) | — | — | — | — |
+| [Forza Horizon 5](compatibility/games/forza-horizon-5.md#italiano) | [⚠️ Funziona con limiti](compatibility/games/forza-horizon-5.md#it-forza-horizon-5-highball-m1max-mac12) | [⚠️ Funziona con limiti](compatibility/games/forza-horizon-5.md#it-forza-horizon-5-crossover-m6) | — | — | — |
 | [Forza Horizon 6](compatibility/games/forza-horizon-6.md#italiano) | [⚠️ Funziona con limiti](compatibility/games/forza-horizon-6.md#it-forza-horizon-6-highball-m1max-mac9)<br>[❌ Non funziona](compatibility/games/forza-horizon-6.md#it-forza-horizon-6-highball-m1max) | — | — | — | — |
 | [Gears of War: E-Day](compatibility/games/gears-e-day.md#italiano) | [⛔ Bloccato](compatibility/games/gears-e-day.md#it-gears-e-day-highball-m1max) | — | — | — | — |
 | [Halo: Campaign Evolved](compatibility/games/halo-campaign-evolved.md#italiano) | [⚠️ Funziona con limiti](compatibility/games/halo-campaign-evolved.md#it-halo-highball-m1max) | — | [◐ Prova limitata](compatibility/games/halo-campaign-evolved.md#it-halo-preview-m5max-media-input) | — | — |
+| [Hogwarts Legacy](compatibility/games/hogwarts-legacy.md#italiano) | [✅ Funziona (segnalato)](compatibility/games/hogwarts-legacy.md#it-hogwarts-legacy-highball-m5pro) | — | — | — | — |
 | [Mad King Redemption](compatibility/games/mad-king-redemption.md#italiano) | [✅ Funziona (segnalato)](compatibility/games/mad-king-redemption.md#it-mad-king-redemption-highball-m1max) | — | — | — | — |
 | [MARVEL Cosmic Invasion](compatibility/games/marvel-cosmic-invasion.md#italiano) | [✅ Funziona (segnalato)](compatibility/games/marvel-cosmic-invasion.md#it-marvel-cosmic-invasion-highball-m1max) | — | — | — | — |
 | [Microsoft Flight Simulator 2024](compatibility/games/microsoft-flight-simulator-2024.md#italiano) | [❌ Non funziona](compatibility/games/microsoft-flight-simulator-2024.md#it-msfs-2024-highball-m3pro) | — | — | — | — |
