@@ -76,3 +76,12 @@ it('uses the shared secondary close button and advertises scoped gallery control
   for (const key of ['B','L1','R1']) expect(html).toContain(`aria-hidden="true">${key}</span>`);
   expect(html).toContain('aria-live="polite"'); expect(html).not.toContain('icon-button');
 });
+it('labels local time without claiming Xbox has none when Xbox was not read',()=>{
+  const local={minutesPlayed:95,minutesSource:'local' as const};
+  expect(render({status:'signed-out',...local})).toContain('Sign in to view Xbox activity.');
+  expect(render({status:'error',...local})).toContain('Xbox activity could not be loaded. Try refreshing.');
+  const partial=render({status:'available',partial:true,...local});
+  expect(partial).toContain('Xbox time played could not be loaded.'); expect(partial).not.toContain('Xbox has no time played');
+  expect(render({status:'available',partial:false,...local})).toContain('Xbox has no time played for this game.');
+  expect(render({status:'signed-out',...local})).toContain('1 h 35 min');
+});

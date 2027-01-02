@@ -200,3 +200,19 @@ it('records achievement command metadata without its title ID, account or respon
     expect(content).not.toMatch(/12345678|PRIVATE|example.test|--json|nexus-log-achievements/);
   } finally { setBackendDiagnostics(undefined); await fs.rm(root, { recursive: true, force: true }); }
 });
+
+it('records which Xbox activity read failed and its HTTP status, only for game-activity', () => {
+  const events: unknown[] = [];
+  const reader = new BackendDiagnosticReader('game-activity', event => events.push(event));
+  reader.push(Buffer.from('{"account":"SECRET"}\nNEXUS_ACTIVITY_DIAGNOSTIC_V1 activity-history-http 400\nNEXUS_ACTIVITY_DIAGNOSTIC_V1 activity-stats-request 0\nNEXUS_SESSION_DIAGNOSTIC_V1 ticket-response-received\n'));
+  expect(events).toEqual([
+    {operation:'game-activity',event:'diagnostic',stage:'activity-history-http',status:400,skipped:undefined,serviceCode:undefined},
+    {operation:'game-activity',event:'diagnostic',stage:'activity-stats-request',status:undefined,skipped:undefined,serviceCode:undefined},
+    {operation:'game-activity',event:'diagnostic',stage:'ticket-response-received',status:undefined,skipped:undefined,serviceCode:undefined},
+  ]);
+  for (const line of ['NEXUS_ACTIVITY_DIAGNOSTIC_V1 unknown 0','NEXUS_ACTIVITY_DIAGNOSTIC_V1 activity-history-http 999','NEXUS_ACTIVITY_DIAGNOSTIC_V1 activity-history-http 400 SECRET']) reader.push(Buffer.from(line+'\n'));
+  expect(events).toHaveLength(3); expect(JSON.stringify(events)).not.toContain('SECRET');
+  const library: unknown[] = [];
+  new BackendDiagnosticReader('library', event => library.push(event)).push(Buffer.from('NEXUS_ACTIVITY_DIAGNOSTIC_V1 activity-history-http 400\n'));
+  expect(library).toHaveLength(0);
+});

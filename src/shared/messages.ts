@@ -695,7 +695,15 @@ export const italianMessages = {
   "Retina resolution": "Risoluzione Retina",
   "Shows the game the display's full pixel size, for resolutions above the scaled desktop. Off, borderless and fullscreen use the scaled size and macOS upscales it, which is lighter.": "Mostra al gioco la risoluzione reale del display, per risoluzioni oltre il desktop scalato. Se disattivata, finestra senza bordi e schermo intero usano la dimensione scalata e macOS la ingrandisce, con un carico minore.",
   "Retina resolution on: the game sees the display at its full pixel size.": "Risoluzione Retina attiva: il gioco vede il display alla risoluzione reale.",
-  "Retina resolution off: the game sees the display at its scaled size; macOS upscales it.": "Risoluzione Retina disattivata: il gioco vede il display alla dimensione scalata; macOS la ingrandisce."
+  "Retina resolution off: the game sees the display at its scaled size; macOS upscales it.": "Risoluzione Retina disattivata: il gioco vede il display alla dimensione scalata; macOS la ingrandisce.",
+  "Recorded on this Mac. Xbox has no time played for this game.": "Registrato su questo Mac. Xbox non ha tempo di gioco per questo titolo.",
+  "On this Mac": "Su questo Mac",
+  "Recorded on this Mac.": "Registrato su questo Mac.",
+  "Recorded on this Mac. Xbox time played could not be loaded.": "Registrato su questo Mac. Non è stato possibile caricare il tempo di gioco Xbox.",
+  "Time played": "Tempo di gioco",
+  "The game has exited.": "Il gioco è terminato.",
+  "The game was stopped. Forced shutdown may leave unsynchronized saves.": "Il gioco è stato interrotto. La chiusura forzata può lasciare salvataggi non sincronizzati.",
+  "Xodus is running; waiting for the game window…": "Xodus è in esecuzione; in attesa della finestra del gioco…"
 } as const;
 
 export type MessageKey = keyof typeof italianMessages;

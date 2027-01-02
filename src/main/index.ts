@@ -1,11 +1,11 @@
-import { app, BrowserWindow, clipboard, dialog, ipcMain, nativeImage, Notification, powerSaveBlocker, screen, shell } from 'electron';
+import { app, BrowserWindow, clipboard, dialog, ipcMain, nativeImage, Notification, powerMonitor, powerSaveBlocker, screen, shell } from 'electron';
 import { constants, createWriteStream, existsSync, promises as fs, readFileSync, watch, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import type { ChildProcessWithoutNullStreams } from 'node:child_process';
-import type { AppSnapshot, AuthStatus, DownloadTask, Game, GameLaunchOptions, GameOperation, GameUpdate, InstallRequest, MacEngineStatus, Settings } from '../shared/types.js';
+import type { AppSnapshot, AuthStatus, DownloadTask, Game, GameActivity, GameLaunchOptions, GameOperation, GameUpdate, InstallRequest, MacEngineStatus, Settings } from '../shared/types.js';
 import { appLanguage, translate, translateMessage, type MessageValues } from '../shared/i18n.js';
 import type { MessageKey } from '../shared/messages.js';
 import { downloadFailure, safeProductId } from '../shared/utils.js';
@@ -54,6 +54,7 @@ import { AccountProfile } from './account-profile.js';
 import { AccountRefresh, readAccount } from './account-refresh.js';
 import { AccountLibrary } from './account-library.js';
 import { GameActivities, installedTitleId } from './game-activity.js';
+import { mergeGameActivity, recordLocalSession } from '../shared/game-activity-merge.js';
 import { GameAchievementsReader } from './game-achievements.js';
 import { GameContent, type ContentPackage } from './game-content.js';
 import { startAuthTransport } from './auth-transport.js';
@@ -572,6 +573,15 @@ async function startInstall(request: InstallRequest, updateGame?: Game): Promise
   preparingInstall = true;
   try { await prepareSystemWallet(); return await prepareInstall(request, updateGame); }
   finally { preparingInstall = false; }
+}
+
+// Time the Mac spent asleep, so a game left open overnight records play, not sleep.
+let asleepTotal = 0;
+let suspendedAt: number | undefined;
+function asleepMs(): number { return asleepTotal + (suspendedAt === undefined ? 0 : Date.now() - suspendedAt); }
+function trackSleep(): void {
+  powerMonitor.on('suspend', () => { suspendedAt ??= Date.now(); });
+  powerMonitor.on('resume', () => { if (suspendedAt !== undefined) { asleepTotal += Date.now() - suspendedAt; suspendedAt = undefined; } });
 }
 
 // One instance per data root, so its Store catalog cache survives between calls.
@@ -1208,6 +1218,9 @@ async function prepareGameLaunch(id: string): Promise<void> {
     releaseDisplay = gameDisplay.acquire();
     gameOperation.status = 'running';
     gameOperation.phase = 'Xodus is running; waiting for the game window…';
+    const playStartedAt = Date.now();
+    const asleepAtStart = asleepMs();
+    const playedGameId = gameOperation.gameId;
     emitSnapshot();
     void tracked.result.then((result) => {
       addGameLog(`The Xodus process exited with code ${result.code}.`);
@@ -1233,6 +1246,11 @@ async function prepareGameLaunch(id: string): Promise<void> {
       releaseDisplay();
       finalizingGame = true;
       try {
+        // A run that failed is not play time, even if it took a while to fail.
+        const runFailed = gameOperation?.id === operationId && gameOperation.status === 'failed';
+        const played = runFailed ? undefined : store.games.find(entry => entry.id === playedGameId);
+        const localPlay = played && recordLocalSession(played.localPlay, playStartedAt, Date.now(), asleepMs() - asleepAtStart);
+        if (played && localPlay && localPlay !== played.localPlay) await store.patchGame(played.id, { localPlay }).catch(error => addGameLog(`Local play time was not saved: ${(error as Error).message}`));
         operations.delete(operationId);
         gameProcesses.delete(operationId);
         if (serviceSession) {
@@ -1722,6 +1740,9 @@ function registerIpc(): void {
   ipcMain.handle('game-activity', async (_event, id: string, refresh = false) => {
     if (typeof id !== 'string' || typeof refresh !== 'boolean') throw Error('Invalid activity request.');
     assertDetailTarget(id);
+    return mergeGameActivity(await xboxGameActivity(id, refresh), store.games.find(game => game.id === id)?.localPlay);
+  });
+  async function xboxGameActivity(id: string, refresh: boolean): Promise<GameActivity> {
     if (authState.running || authState.stored !== true || !authState.username) return { status: 'signed-out' };
     if (!backend.current.capabilities.gameActivity || !backend.current.binaryPath) return { status: 'unsupported' };
     const account = authState.username, binary = backend.current.binaryPath;
@@ -1732,7 +1753,7 @@ function registerIpc(): void {
     const activity = await gameActivities.get(title, refresh);
     if (authState.running || authState.stored !== true || account !== authState.username || binary !== backend.current.binaryPath) return { status: 'error' };
     return activity;
-  });
+  }
   ipcMain.handle('game-installed-size', async (_event, id: string) => {
     if (typeof id !== 'string') throw Error('Invalid game ID.');
     const game = store.games.find(entry => entry.id === id);
@@ -2081,6 +2102,7 @@ async function createWindow(): Promise<void> {
 }
 
 app.whenReady().then(async () => {
+  trackSleep();
   if (!primaryInstance) return;
   if (startupError) { dialog.showErrorBox('Invalid Nexus shortcut', startupError.message); app.quit(); return; }
   if (!demoMode) {
