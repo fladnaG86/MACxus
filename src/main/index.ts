@@ -21,6 +21,7 @@ import { RuntimeManager } from './runtime.js';
 import { prepareProtonRunner, syncPrefixUserLocale, syncUnrealCultureGameIni, type ProtonRunner } from './proton.js';
 import { highballEngineInstalled, highballRenderersMissing, HIGHBALL_ENGINE_TAG, installHighballEngine } from './highball-engine.js';
 import { prepareMacRunner } from './mac-engine.js';
+import { gptkInstalled } from './gptk-support.js';
 import { macRuntimeAvailable, runtimeDllDirectory, serviceSocketPathFits, syncMacDualSenseCompatibility } from './mac-launch.js';
 import { CatalogService } from './catalog.js';
 import { cloudSaveRuntime, selectedWinePath, startXodusService, storeContentRuntime, unbridgedCloudSaveRuntime, type XodusServiceSession } from './xodus-service.js';
@@ -245,7 +246,7 @@ async function refreshMacEngineDetection(): Promise<MacEngineStatus> {
   return macEngineStatus();
 }
 function macEngineStatus(): MacEngineStatus {
-  return { ...highballInstall, highballInstalled: Boolean(highballEngineInstalled(path.dirname(store.settings.runtimeRoot))), highballRenderersMissing: highballRenderersMissing(path.dirname(store.settings.runtimeRoot)), highballTag: HIGHBALL_ENGINE_TAG,
+  return { ...highballInstall, gptkInstalled: gptkInstalled(), highballInstalled: Boolean(highballEngineInstalled(path.dirname(store.settings.runtimeRoot))), highballRenderersMissing: highballRenderersMissing(path.dirname(store.settings.runtimeRoot)), highballTag: HIGHBALL_ENGINE_TAG,
     crossoverInstalled: Boolean(detectedCrossOver.standard), crossoverVersion: detectedCrossOver.standard?.version,
     crossoverPreviewInstalled: Boolean(detectedCrossOver.preview), crossoverPreviewVersion: detectedCrossOver.preview?.version,
     crossoverPreviewFexSupported: Boolean(detectedCrossOver.fex), crossoverPreviewFexVersion: detectedCrossOver.fex?.version };
@@ -259,6 +260,8 @@ async function installHighball(): Promise<void> {
     await installHighballEngine(path.dirname(store.settings.runtimeRoot), fetch, (downloadedBytes, totalBytes) => {
       highballInstall = { installing: true, downloadedBytes, totalBytes, phase: downloadedBytes >= totalBytes ? 'Verifica ed estrazione del motore Highball…' : 'Download del motore Highball…' };
       scheduleSnapshot();
+    }, undefined, undefined, () => {
+      if (gameOperation && ['preparing', 'running', 'stopping'].includes(gameOperation.status)) throw Error('Close the running game before updating the Highball engine.');
     });
     highballInstall = { installing: false, phase: 'Motore Highball installato e verificato.' };
   } catch (error) {

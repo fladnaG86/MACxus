@@ -292,14 +292,17 @@ export async function installHighballEngine(
   onProgress?: (downloaded: number, total: number) => void,
   release: HighballRelease = HIGHBALL_ENGINE_RELEASE,
   signal?: AbortSignal,
+  /** Throws while the installed libraries are in use; called before the download and again before the swap. */
+  assertReplaceable: () => void = () => undefined,
 ): Promise<string> {
   const installed = highballEngineInstalled(dataRoot, release);
   if (installed && renderersComplete(installed, release)) return installed;
+  if (installed) assertReplaceable();
   const destination = highballEngineDirectory(dataRoot, release);
   if (!layoutComplete(destination)) await installEngine(dataRoot, destination, fetcher, onProgress, release, signal);
   // An install from before renderers existed fetches the template once more to add them.
   if (release.frameworks && (!frameworksComplete(destination, release) || !renderersComplete(destination, release))) {
-    await installFrameworks(dataRoot, destination, release.frameworks, fetcher, onProgress, signal);
+    await installFrameworks(dataRoot, destination, release.frameworks, fetcher, onProgress, signal, installed ? assertReplaceable : undefined);
   }
   return destination;
 }
@@ -356,6 +359,7 @@ async function installFrameworks(
   fetcher: Fetcher,
   onProgress: ((downloaded: number, total: number) => void) | undefined,
   signal?: AbortSignal,
+  assertReplaceable?: () => void,
 ): Promise<void> {
   const engines = enginesDirectory(dataRoot);
   const suffix = `${process.pid}-${Date.now()}`;
@@ -378,6 +382,7 @@ async function installFrameworks(
     for (const renderer of rendererPaths) {
       if (!existsSync(path.join(staging, renderer, 'wine', 'x86_64-windows'))) throw new Error(`L'archivio ${label} è incompleto (manca ${renderer}).`);
     }
+    assertReplaceable?.();
     const target = path.join(destination, 'frameworks');
     // The engine tarball ships an empty frameworks folder; anything else left there is incomplete.
     await fs.rm(target, { recursive: true, force: true });

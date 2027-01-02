@@ -27,7 +27,7 @@ export const GPTK_LIB_ENV = 'MACXUS_GPTK_LIB';
  * linking them would replace Highball's core Wine with the toolkit's.
  */
 export const D3DMETAL_MODULES = ['atidxx64', 'd3d10', 'd3d11', 'd3d12', 'dxgi', 'nvapi64', 'nvngx', 'nvngx-on-metalfx'] as const;
-export const GPTK_SUPPORT_MISSING = 'D3DMetal not found: install CrossOver, or Apple’s Game Porting Toolkit (set MACXUS_GPTK_LIB to its lib folder).';
+export const GPTK_SUPPORT_MISSING = 'Highball needs D3DMetal: install regular CrossOver (CrossOver Preview is not enough) or Apple’s Game Porting Toolkit, or choose another engine in Settings → Wine engine.';
 
 export interface GraphicsSupport {
   /** Folder shaped like CrossOver's lib64/apple_gptk. */
@@ -55,6 +55,11 @@ export function isGptkLib(lib: string): boolean {
     && existsSync(path.join(lib, 'external', 'libd3dshared.dylib'))
     && existsSync(path.join(lib, 'wine', 'x86_64-unix', 'd3d12.so'))
     && existsSync(path.join(lib, 'wine', 'x86_64-windows', 'd3d12.dll'));
+}
+
+/** Cheap check for the Settings screen; nothing is assembled. */
+export function gptkInstalled(candidates: string[] = gptkLibCandidates()): boolean {
+  return candidates.some(isGptkLib);
 }
 
 /**

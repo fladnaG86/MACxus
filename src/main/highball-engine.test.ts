@@ -672,6 +672,28 @@ describe('Highball renderers from the template', () => {
     expect(again).toEqual([]);
   });
 
+  it('never replaces the libraries of an installed engine while a game uses it', async () => {
+    const base = await tmp();
+    const data = path.join(base, 'data');
+    const tarball = await fakeTarball(base);
+    const frameworks = await fakeFrameworks(base);
+    const rel = withFrameworks(release(tarball), frameworks);
+    const refuse = () => { throw new Error('game running'); };
+    // A first install replaces nothing, so a running game does not block it.
+    const root = await installHighballEngine(data, fetcherFor({ ...engineFiles(tarball), [FRAMEWORKS_ASSET]: frameworks }), undefined, rel, undefined, refuse);
+    await rm(path.join(root, 'renderers'), { recursive: true, force: true });
+    await writeFile(path.join(root, 'frameworks', 'in-use'), 'x');
+    const seen: string[] = [];
+    await expect(installHighballEngine(data, fetcherFor({ [FRAMEWORKS_ASSET]: frameworks }, seen), undefined, rel, undefined, refuse)).rejects.toThrow('game running');
+    expect(seen).toEqual([]);
+    // A game started during the download is caught before the swap.
+    let calls = 0;
+    await expect(installHighballEngine(data, fetcherFor({ [FRAMEWORKS_ASSET]: frameworks }, seen), undefined, rel, undefined, () => { if (++calls > 1) refuse(); })).rejects.toThrow('game running');
+    expect(seen).toEqual([HIGHBALL_FRAMEWORKS.url]);
+    expect(await readFile(path.join(root, 'frameworks', 'in-use'), 'utf8')).toBe('x');
+    expect(highballEngineInstalled(data, rel)).toBe(root);
+  });
+
   it('rejects a template that lacks one of the pinned renderers', async () => {
     const base = await tmp();
     const data = path.join(base, 'data');

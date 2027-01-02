@@ -146,6 +146,7 @@ describe('prepareMacRunner', () => {
     await expect(prepareMacRunner({ setting: 'highball', storeId: undefined, dataRoot: '/d', runtimeDllDir: '/dll', log: () => {} }, deps(cx, undefined, [])))
       .rejects.toThrow(HIGHBALL_MISSING);
     expect(HIGHBALL_MISSING).toMatch(/Impostazioni/);
+    expect(translateMessage('it', GPTK_SUPPORT_MISSING)).toContain('Game Porting Toolkit di Apple');
   });
 
   it('fails with the D3DMetal error when Highball is chosen without CrossOver or the toolkit', async () => {

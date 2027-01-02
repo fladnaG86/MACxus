@@ -47,8 +47,9 @@ for supported D3D12/Unreal games; CrossOver remains the default.
 (Rosetta)** for the regular build or **Preview (FEX/ARM)** for the ARM64 build.
 Each Preview mode uses a separate bottle. The FEX option appears when its ARM64
 engine is present; game compatibility can differ from Rosetta. Use **Refresh
-engine detection** after installing or updating a Preview build. Highball still
-requires regular CrossOver for its graphics libraries.
+engine detection** after installing or updating a Preview build. Highball uses
+the graphics libraries of regular CrossOver or, without CrossOver, of Apple's Game
+Porting Toolkit (`Game Porting Toolkit.app` in Applications).
 
 Choose **Sign in with Xodus**. Sign-in uses MACxus's own window: Chrome is not
 needed. Use your Microsoft password, a code or the Authenticator app. Passkeys
@@ -159,7 +160,8 @@ runtime. MACxus lo verifica e lo installa. Puoi anche installare il motore Wine
 modalità Preview usa una bottle separata. L'opzione FEX è disponibile quando è
 presente il motore ARM64; la compatibilità può differire da Rosetta. Usa
 **Aggiorna rilevamento motori** dopo aver installato o aggiornato Preview.
-Highball richiede ancora CrossOver normale per le librerie grafiche.
+Highball usa le librerie grafiche di CrossOver normale o, senza CrossOver, del Game
+Porting Toolkit di Apple (`Game Porting Toolkit.app` in Applicazioni).
 
 Scegli **Accedi con Xodus**. L'accesso avviene nella finestra di MACxus: Chrome non
 serve. Usa la password Microsoft, un codice o l'app Authenticator. Le passkey non

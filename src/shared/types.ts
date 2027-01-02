@@ -210,6 +210,8 @@ export interface MacEngineStatus {
   crossoverPreviewVersion?: string;
   crossoverPreviewFexSupported?: boolean;
   crossoverPreviewFexVersion?: string;
+  /** Apple's Game Porting Toolkit was found: Highball's D3DMetal source without CrossOver. */
+  gptkInstalled?: boolean;
   highballInstalled: boolean;
   /** Installed, but without the optional DXMT/DXVK renderers: installing again adds them. */
   highballRenderersMissing?: boolean;

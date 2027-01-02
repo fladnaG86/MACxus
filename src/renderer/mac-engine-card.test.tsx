@@ -53,11 +53,12 @@ describe('MacEngineCard', () => {
     const italian = renderToStaticMarkup(<I18nProvider language="it"><MacEngineCard engine="highball" status={{ ...base, highballInstalled: true, highballRenderersMissing: true }} /></I18nProvider>);
     expect(italian).toContain('Aggiungi i renderer di Highball');
   });
-  it('warns when Highball is installed and selected without regular CrossOver, even if Preview is present', () => {
+  it('warns when Highball is installed and selected without regular CrossOver or the toolkit, even if Preview is present', () => {
     const ready = { ...base, highballInstalled: true, crossoverPreviewInstalled: true };
-    const warning = 'Highball needs regular CrossOver';
+    const warning = 'Highball needs D3DMetal';
     expect(renderToStaticMarkup(<MacEngineCard engine="highball" status={{ ...ready, crossoverInstalled: false }} />)).toContain(warning);
     expect(renderToStaticMarkup(<MacEngineCard engine="highball" status={{ ...ready, crossoverInstalled: true }} />)).not.toContain(warning);
+    expect(renderToStaticMarkup(<MacEngineCard engine="highball" status={{ ...ready, crossoverInstalled: false, gptkInstalled: true }} />)).not.toContain(warning);
     expect(renderToStaticMarkup(<MacEngineCard engine="crossover-preview" status={{ ...ready, crossoverInstalled: false }} />)).not.toContain(warning);
   });
 });
