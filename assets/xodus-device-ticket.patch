@@ -1,0 +1,140 @@
+diff --git a/crates/xodus-service/src/store_license.rs b/crates/xodus-service/src/store_license.rs
+index e6b4c58..1e74056 100644
+--- a/crates/xodus-service/src/store_license.rs
++++ b/crates/xodus-service/src/store_license.rs
+@@ -63,19 +63,18 @@ async fn issue(context: &SimpleContext, request: StoreLicenseTokenRequest) -> Re
+     let device_response = xodus::api::live::exchange_device_token(&context.client, device.clone(),
+         client_id.into(), "www.microsoft.com".into(), Some(soap::PolicyReference::mbi_ssl()))
+         .await.map_err(|_| FAIL)?;
+-    if device_response.token_type != "urn:passport:compact" { return Err(FAIL) }
+-    let Token::Compact(device_token) = Token::try_from(device_response).map_err(|_| FAIL)? else { return Err(FAIL) };
++    let device_token = device_authorization(device_response)?;
+     let user_response = xodus::api::live::exchange_user_token(&context.client, user_sts,
+         account.username, device, None, Some("Silent".into()), client_id.into(),
+         &[("www.microsoft.com".into(), Some(soap::PolicyReference::mbi_ssl()))])
+         .await.map_err(|_| FAIL)?;
+     let response = match user_response {
+         ExchangeUserTokenOutcome::Issued(soap::BodyContent::RequestSecurityTokenResponseCollection(collection)) =>
+-            collection.security_tokens.into_iter().find(|r| user_ticket_type(&r.token_type)).ok_or(FAIL)?,
++            collection.security_tokens.into_iter().find(|r| compact_ticket_type(&r.token_type)).ok_or(FAIL)?,
+         ExchangeUserTokenOutcome::Issued(soap::BodyContent::RequestSecurityTokenResponse(response)) => *response,
+         _ => return Err(DENIED),
+     };
+-    if !user_ticket_type(&response.token_type) { return Err(FAIL) }
++    if !compact_ticket_type(&response.token_type) { return Err(FAIL) }
+     let Token::Compact(user_token) = Token::try_from(response).map_err(|_| FAIL)? else { return Err(FAIL) };
+     let user_token = xodus::models::secrets::licensing_ticket(user_token);
+     let mut response = context.client.post("https://licensing.mp.microsoft.com/v8.0/licenseToken")
+@@ -98,7 +97,14 @@ async fn issue(context: &SimpleContext, request: StoreLicenseTokenRequest) -> Re
+     Ok(response.license_token)
+ }
+ 
+-fn user_ticket_type(token_type: &str) -> bool {
++/// Microsoft issues device tickets in the same compact forms as user tickets.
++fn device_authorization(response: soap::RequestSecurityTokenResponse) -> Result<String, u32> {
++    if !compact_ticket_type(&response.token_type) { return Err(FAIL) }
++    let Token::Compact(ticket) = Token::try_from(response).map_err(|_| FAIL)? else { return Err(FAIL) };
++    Ok(xodus::models::secrets::licensing_ticket(ticket))
++}
++
++fn compact_ticket_type(token_type: &str) -> bool {
+     matches!(token_type, "urn:passport:compact" | "urn:passport:delegationcompact")
+ }
+ 
+@@ -108,9 +114,9 @@ mod tests {
+ 
+     #[test]
+     fn store_license_accepts_delegation_compact_user_tickets() {
+-        assert!(user_ticket_type("urn:passport:compact"));
+-        assert!(user_ticket_type("urn:passport:delegationcompact"));
+-        assert!(!user_ticket_type("urn:passport:legacy"));
++        assert!(compact_ticket_type("urn:passport:compact"));
++        assert!(compact_ticket_type("urn:passport:delegationcompact"));
++        assert!(!compact_ticket_type("urn:passport:legacy"));
+         assert_eq!(xodus::models::secrets::store_ticket("d=abc".into()), "t=abc");
+         assert_eq!(xodus::models::secrets::store_ticket("t=abc&p=".into()), "t=abc&p=");
+     }
+@@ -134,6 +140,27 @@ mod tests {
+         }
+     }
+ 
++    #[test]
++    fn store_license_device_authorization_accepts_both_compact_forms() {
++        let response = |kind: &str, raw: &str| -> soap::RequestSecurityTokenResponse {
++            serde_json::from_value(serde_json::json!({
++                "TokenType": kind,
++                "AppliesTo": {"EndpointReference": {"Address": "www.microsoft.com"}},
++                "Lifetime": {"Created": "2026-10-22T00:00:00Z", "Expires": "2026-10-23T00:00:00Z"},
++                "RequestedSecurityToken": {"BinarySecurityToken": {"@Id": "fixture", "$value": raw}}
++            })).unwrap()
++        };
++        let jwe = "eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..aXY.Y2lwaGVy_dGV4dA.dGFn";
++        for (kind, raw, expected) in [
++            ("urn:passport:delegationcompact", jwe, Ok(jwe.to_string())),
++            ("urn:passport:delegationcompact", "opaque", Ok("t=opaque".to_string())),
++            ("urn:passport:compact", "t=compact&p=proof", Ok("t=compact&p=proof".to_string())),
++            ("urn:passport:legacy", "opaque", Err(FAIL)),
++        ] {
++            assert_eq!(device_authorization(response(kind, raw)), expected);
++        }
++    }
++
+     fn request(ids: &[&str]) -> StoreLicenseTokenRequest {
+         StoreLicenseTokenRequest { parent_product_id: "9N4PT8HGCDHQ".into(),
+             product_ids: ids.iter().map(|s| s.to_string()).collect(), custom_developer_string: "nonce<&>".into() }
+diff --git a/crates/xodus/src/licensing/content.rs b/crates/xodus/src/licensing/content.rs
+index 47992b8..15da575 100644
+--- a/crates/xodus/src/licensing/content.rs
++++ b/crates/xodus/src/licensing/content.rs
+@@ -35,7 +35,7 @@ fn content_request(
+     client
+         .post("https://licensing.mp.microsoft.com/v7.0/licenses/content")
+         .header("from", "XboxLicenseManager")
+-        .header("Authorization", device_ms_token)
++        .header("Authorization", crate::models::secrets::licensing_ticket(device_ms_token))
+         .header("user-agent", "XboxLm-PC/Microsoft.GamingServices_32.107.4002.0_x64__8wekyb3d8bbwe")
+         .header("MS-CV", cv.to_string())
+         .json(&LicenseContentRequest {
+@@ -71,7 +71,7 @@ pub async fn get_license_token(
+     let response = client
+         .post("https://licensing.mp.microsoft.com/v8.0/licenseToken")
+         .header("from", "XboxLicenseManager")
+-        .header("Authorization", device_ms_token)
++        .header("Authorization", crate::models::secrets::licensing_ticket(device_ms_token))
+         .header(
+             "user-agent",
+             "XboxLm-PC/Microsoft.GamingServices_32.107.4002.0_x64__8wekyb3d8bbwe",
+diff --git a/crates/xodus/src/licensing/content_response_tests.rs b/crates/xodus/src/licensing/content_response_tests.rs
+index 0784ed7..61d89d7 100644
+--- a/crates/xodus/src/licensing/content_response_tests.rs
++++ b/crates/xodus/src/licensing/content_response_tests.rs
+@@ -340,3 +340,16 @@ async fn content_license_transport_timeout_and_cancellation_have_no_background_r
+     );
+     server.await.unwrap();
+ }
++
++#[test]
++fn content_ticket_device_authorization_accepts_delegation_tickets() {
++    let raw = "eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..aXY.Y2lwaGVy_dGV4dA.dGFn";
++    for (input, expected) in [(format!("d={raw}"), raw), (format!("t={raw}"), raw), ("d=opaque".into(), "t=opaque"),
++        ("t=compact&p=proof".into(), "t=compact&p=proof")] {
++        let request = super::super::content_request(&reqwest::Client::new(), input, "user-unchanged".into(),
++            "reference".into(), "11111111-1111-4111-8111-111111111111".into(), "US".into()).build().unwrap();
++        assert_eq!(request.headers()["authorization"], expected);
++        let body: serde_json::Value = serde_json::from_slice(request.body().unwrap().as_bytes().unwrap()).unwrap();
++        assert_eq!(body["users"].as_object().unwrap().values().next().unwrap()[0]["identityValue"], "user-unchanged");
++    }
++}
+diff --git a/crates/xodus/src/models/secrets.rs b/crates/xodus/src/models/secrets.rs
+index 29b894d..1f3068b 100644
+--- a/crates/xodus/src/models/secrets.rs
++++ b/crates/xodus/src/models/secrets.rs
+@@ -98,7 +98,7 @@ pub fn store_ticket(ticket: String) -> String {
+     }
+ }
+ 
+-/// Format a user ticket only when it is sent to content licensing. Compact JWE
++/// Format a user or device ticket only when it is sent to content licensing. Compact JWE
+ /// tickets use their bare representation, unlike opaque delegation tickets.
+ /// Keep Token conversion (Xbox) and store_ticket (Store) unchanged.
+ pub fn licensing_ticket(ticket: String) -> String {
