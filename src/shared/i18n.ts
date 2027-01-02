@@ -1,15 +1,16 @@
 import { italianMessages, legacyMessages, type MessageKey } from './messages.js';
+import { spanishMessages } from './messages-es.js';
 
-export type AppLanguage = 'en' | 'it';
+export type AppLanguage = 'en' | 'it' | 'es';
 export type MessageValues = Record<string, string | number | undefined>;
 export type Translator = (key: MessageKey, values?: MessageValues) => string;
 
 export function appLanguage(value: unknown): AppLanguage {
-  return value === 'it' ? 'it' : 'en';
+  return value === 'it' || value === 'es' ? value : 'en';
 }
 
 export function translate(language: AppLanguage, key: MessageKey, values: MessageValues = {}): string {
-  const text = language === 'it' ? italianMessages[key] : key;
+  const text = language === 'it' ? italianMessages[key] : language === 'es' ? spanishMessages[key] : key;
   // A replacement callback keeps dollar signs and braces in user data literal.
   return text.replace(/\{(\w+)\}/g, (placeholder, name: string) => values[name] === undefined ? placeholder : String(values[name]));
 }

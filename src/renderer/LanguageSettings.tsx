@@ -18,7 +18,7 @@ export function LanguageSettings() {
   return <section className="settings-card language-card">
     <div className="settings-heading"><div className="settings-icon"><Languages /></div><div><h2>{t('Language')}</h2><p>{t('Changes apply immediately. Game language and Store market are set separately.')}</p></div></div>
     <label>{t('Interface language')}<select value={language} disabled={saving} onChange={event => void choose(event.target.value as AppLanguage)}>
-      <option value="en" lang="en">English</option><option value="it" lang="it">Italiano</option>
+      <option value="en" lang="en">English</option><option value="it" lang="it">Italiano</option><option value="es" lang="es">Español</option>
     </select></label>
     {saving ? <p role="status"><LoaderCircle className="spin" />{t('Saving language…')}</p> : null}
     {error ? <p className="error-text" role="alert">{t('Could not save the language. Try again.')}</p> : null}

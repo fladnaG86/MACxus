@@ -11,6 +11,7 @@
 - Warn in Settings when Highball has no D3DMetal source, and say how to fix it when a game cannot start.
 - Run the Highball engine without CrossOver, using D3DMetal from Apple's Game Porting Toolkit, and choose DXMT or DXVK per game with `CX_GRAPHICS_BACKEND`. Thanks @nicolabiano.
 - Choose Retina resolution per game on macOS. Thanks @nicolabiano.
+- Add Spanish as an interface language. Thanks @nicolabiano.
 - Show Xbox last played and time played again, and keep a local record on this Mac for games Xbox has no time for. Thanks @nicolabiano.
 - Publish the complete CrossOver Wine source archive for the Halo movies pack as a release asset next to the DMG instead of inside the app, shrinking the DMG by about 145 MB.
 - Fix Xbox profile and download authentication for accounts receiving compact JWE sign-in tickets, while preserving older ticket formats.
