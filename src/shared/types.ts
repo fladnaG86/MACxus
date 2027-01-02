@@ -92,6 +92,8 @@ export interface GameLaunchTools {
   offlineWithoutAntiCheat?: boolean;
   /** macOS: Apple's Metal performance HUD (MTL_HUD_ENABLED) over the game. */
   metalHud?: boolean;
+  /** macOS: show the game the display's full pixel size (Wine RetinaMode); off lets macOS upscale a scaled size. */
+  retina?: boolean;
   /** CrossOver: expose DLSS through D3DMetal / DXMT for this game only. */
   dlss?: boolean;
   /** Package-relative executable launched instead of the manifest entry (for example a UE Shipping exe). */

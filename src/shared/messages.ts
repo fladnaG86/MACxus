@@ -692,6 +692,10 @@ export const italianMessages = {
   "Installed files retained, but no active account license was verified.": "File installati conservati, ma nessuna licenza attiva dell'account è stata verificata.",
   "No supported licensed content package was verified.": "Non è stato verificato alcun pacchetto di contenuti con licenza supportato.",
   "This game is already in the install queue.": "Questo gioco è già nella coda installazioni.",
+  "Retina resolution": "Risoluzione Retina",
+  "Shows the game the display's full pixel size, for resolutions above the scaled desktop. Off, borderless and fullscreen use the scaled size and macOS upscales it, which is lighter.": "Mostra al gioco la risoluzione reale del display, per risoluzioni oltre il desktop scalato. Se disattivata, finestra senza bordi e schermo intero usano la dimensione scalata e macOS la ingrandisce, con un carico minore.",
+  "Retina resolution on: the game sees the display at its full pixel size.": "Risoluzione Retina attiva: il gioco vede il display alla risoluzione reale.",
+  "Retina resolution off: the game sees the display at its scaled size; macOS upscales it.": "Risoluzione Retina disattivata: il gioco vede il display alla dimensione scalata; macOS la ingrandisce."
 } as const;
 
 export type MessageKey = keyof typeof italianMessages;
